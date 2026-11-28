@@ -90,7 +90,10 @@ RPG-MD is CommonMark + GFM (strikethrough, tables, task lists) with line rules o
 **One Enter is one paragraph**. Every `paragraph` is cut at its line endings — in quotes and
 list items too — because every component line must be its own `<p>`. An inline construct spanning a
 line ending (`**a⏎b**`) goes back to literal source text. Blank lines make no space; a line that is
-only `\` is an empty `<p><br></p>` that does (a pause in a deck slide), and a thematic break is
+only `\` is an empty `<p><br></p>` that does (a pause in a deck slide), a line that is only `.` is
+a **spacer**, `<p class="spacer">.</p>` — the dot kept so the line has height, hiding it is the
+renderer's (fictionboard: transparent, unselectable, `aria-hidden`); `..` or `. x` stay text — and
+a choice's option list is found past either, and a thematic break is
 an `<hr>` (a deck's section gap — `TextEffect.svelte` draws it as ~2.5 lines of space, 5 under
 `credits`; `***`, `___`, `- - -` count too; an opening `---` is frontmatter only when the block reads
 as such, see above).

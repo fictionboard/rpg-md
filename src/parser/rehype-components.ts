@@ -188,9 +188,12 @@ function optionText(li: Element, source: string | undefined): string {
 const isBlank = (node: ElementContent): boolean =>
 	node.type === 'text' ? !node.value.trim() : node.type === 'element' && node.tagName === 'br';
 
+const isSpacer = (node: Element): boolean =>
+	Array.isArray(node.properties.className) && node.properties.className.includes('spacer');
+
 /**
- * Options from a `ul`/`ol` under the component, past whitespace text and blank `<p>`s
- * (a lone `\` line). The list is spliced out of the siblings once consumed.
+ * Options from a `ul`/`ol` under the component, past whitespace text, blank `<p>`s
+ * (a lone `\` line) and spacers (a lone `.` line). The list is spliced out of the siblings once consumed.
  */
 function extractFollowingListOptions(
 	siblings: Array<RootContent | ElementContent>,
@@ -203,7 +206,7 @@ function extractFollowingListOptions(
 		const sibling = siblings[currentIndex];
 		if (sibling?.type === 'text' && !sibling.value.trim()) continue;
 		if (sibling?.type !== 'element') break;
-		if (sibling.tagName === 'p' && sibling.children.every(isBlank)) continue;
+		if (sibling.tagName === 'p' && (sibling.children.every(isBlank) || isSpacer(sibling))) continue;
 
 		if (sibling.tagName === 'ul' || sibling.tagName === 'ol') {
 			for (const listItem of sibling.children) {

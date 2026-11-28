@@ -80,6 +80,13 @@ describe('blocks', () => {
 		expect(await html('> a\n> \\')).toBe('<blockquote><p>a</p><p><br></br></p></blockquote>');
 	});
 
+	test('a lone . is a spacer: the dot kept, so the line keeps its height', async () => {
+		expect(await html('One\n.\nTwo', ['className'])).toBe('<p>One</p><p className="spacer">.</p><p>Two</p>');
+		expect(await html('One\n\n.\n\n.\nTwo', ['className'])).toBe('<p>One</p><p className="spacer">.</p><p className="spacer">.</p><p>Two</p>');
+		expect(await html('> a\n> .', ['className'])).toBe('<blockquote><p>a</p><p className="spacer">.</p></blockquote>');
+		expect(await html('End.\n..\n. x', ['className'])).toBe('<p>End.</p><p>..</p><p>. x</p>');
+	});
+
 	test('fenced code is code: a component or heading inside it is neither', async () => {
 		const tree = await buildHast('## Stats\n\n```\nStr: Number(3)\n# x\n```\n');
 		expect(components(tree)).toHaveLength(0);
@@ -211,6 +218,11 @@ describe('option lists are read as written', () => {
 
 	test('a numbered list and a blank \\ line between are fine; a note marker is not text', async () => {
 		const [select] = components(await buildHast('Class: Select()\n\\\n1. Fighter[^a_note_b]\n2. Mage\n'));
+		expect(JSON.parse(String(select!.properties['data-options']))).toEqual([{ label: 'Fighter' }, { label: 'Mage' }]);
+	});
+
+	test('a spacer between a choice and its list is skipped like a blank line', async () => {
+		const [select] = components(await buildHast('Class: Select()\n.\n- Fighter\n- Mage\n'));
 		expect(JSON.parse(String(select!.properties['data-options']))).toEqual([{ label: 'Fighter' }, { label: 'Mage' }]);
 	});
 });

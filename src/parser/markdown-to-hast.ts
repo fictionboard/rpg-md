@@ -272,6 +272,9 @@ function paragraph(node: Paragraph, ctx: Context, quotes: number, inItem: boolea
 
 		if (text === '\\') {
 			place({ type: 'paragraph', children: [], position, data: { hChildren: [{ type: 'element', tagName: 'br', properties: {}, children: [] }] } });
+		} else if (text === '.') {
+			// A spacer: a line of height the renderer hides — the dot stays, so the line keeps its height.
+			place({ type: 'paragraph', children: [{ type: 'text', value: '.' }], position, data: { hProperties: { className: ['spacer'] } } });
 		} else if (!inItem && kind?.kind === 'candidate' && parseToken(text)) {
 			place({ type: 'paragraph', children: [{ type: 'text', value: text }], position });
 		} else {
