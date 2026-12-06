@@ -673,7 +673,7 @@ export class HeaderMappingSystem {
 	/**
 	 * `resolveHeader` runs once per heading, and rebuilding the merged mapping each time was
 	 * most of the parse. Every mutator clears it; a config object mutated in place after
-	 * registering (e.g. the one `exportCampaignConfig` hands out) is not seen — re-register it.
+	 * registering (e.g. the one `exportCampaignConfig` hands out) is not seen - re-register it.
 	 */
 	private resolveCache = new Map<
 		string | undefined,
@@ -762,7 +762,7 @@ export class HeaderMappingSystem {
 		let cached = this.resolveCache.get(campaignId);
 		if (!cached) {
 			const mappings = this.getHeaderMappings(campaignId);
-			// First key in insertion order wins per lowercased form — what the old linear
+			// First key in insertion order wins per lowercased form - what the old linear
 			// case-insensitive scan returned when two keys differ only by case.
 			const lower = new Map<string, ElementType>();
 			for (const [key, value] of Object.entries(mappings)) {

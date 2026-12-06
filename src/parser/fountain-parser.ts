@@ -1,7 +1,7 @@
 /**
  * Fountain (https://fountain.io/syntax) → a flat list of script elements. A block parser after
  * `FastFountainParser.m` in https://github.com/nyousefi/Fountain (MIT, Nima Yousefi & John
- * August): one pass over the lines, with blank lines carrying the state — a scene heading, cue
+ * August): one pass over the lines, with blank lines carrying the state - a scene heading, cue
  * or transition needs one before it, dialogue runs to the next one.
  *
  * Basic support: no title page (frontmatter is ours, stripped before this runs) and no page
@@ -211,7 +211,7 @@ export function parseFountainDocument(text: string): FountainElement[] {
 	}
 }
 
-/** A scene heading's leading `INT` / `EXT` / `EST` / `I/E` (or the reversed `EXT/INT`) — read only after a blank line. */
+/** A scene heading's leading `INT` / `EXT` / `EST` / `I/E` (or the reversed `EXT/INT`) - read only after a blank line. */
 export const isSceneHeading = (line: string): boolean => SCENE_HEADING.test(line.trim());
 
 /** A scene heading's prefix as written, and the spec's spelling of it (`normalizeSceneHeadings`). */
@@ -219,8 +219,8 @@ const PREFIX = /^(INT\.?\s*\/\s*EXT|EXT\.?\s*\/\s*INT|I\s*\/\s*E|E\s*\/\s*I|INT|
 const CANONICAL: Record<string, string> = { 'INT/EXT': 'INT./EXT.', 'EXT/INT': 'INT./EXT.', 'I/E': 'I/E', 'E/I': 'I/E', INT: 'INT.', EXT: 'EXT.', EST: 'EST.' };
 
 /**
- * Every scene heading's prefix in the spec's spelling — `INT HOUSE` → `INT. HOUSE`, `ext/int.
- * shack` → `INT./EXT. shack`, `E/I` → `I/E` — for a body on save. Only the prefix changes; a
+ * Every scene heading's prefix in the spec's spelling - `INT HOUSE` → `INT. HOUSE`, `ext/int.
+ * shack` → `INT./EXT. shack`, `E/I` → `I/E` - for a body on save. Only the prefix changes; a
  * line reads as a heading where the parser would read one (after a blank line, outside a
  * boneyard, not forced with `.`), frontmatter is left alone, and a body with none comes back as is.
  */

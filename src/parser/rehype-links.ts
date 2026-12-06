@@ -3,7 +3,7 @@
  * with no `href`, classes `rpg-link rpg-macro`, `data-macro` and `data-args`, claimed from the
  * text nodes of a built tree. Also home to `isSafeUrl` and `MD_LINK`.
  *
- * It exists because a macro link is not a CommonMark link — the destination holds whitespace —
+ * It exists because a macro link is not a CommonMark link - the destination holds whitespace —
  * so CommonMark leaves it as text.
  * Ordinary links are CommonMark's (`to-hast.ts` gives them `rpg-link`); this pass never makes an
  * `href`. No `href` on purpose: a macro is not a navigation, so the shell's click interception
@@ -40,7 +40,7 @@ function skipSubtree(node: Element): boolean {
 
 /**
  * http(s), mailto, or no scheme at all: a relative path, `/abs`, `#frag`, `?q`, or a
- * first segment that ends before any `:` (`page?q=a:b`, `rel/x:y`, `caf%C3%A9.png` — CommonMark
+ * first segment that ends before any `:` (`page?q=a:b`, `rel/x:y`, `caf%C3%A9.png` - CommonMark
  * percent-encodes a url, so a segment is more than scheme characters). Anything else that
  * looks like `scheme:` is refused. Control characters anywhere and whitespace up front
  * are refused, because browsers strip them before reading the scheme (`\x01javascript:`,

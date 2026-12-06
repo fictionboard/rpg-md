@@ -1,7 +1,7 @@
 {
   "name": "rpg-md",
   "version": "0.1.0",
-  "description": "Parse RPG-MD — Markdown syntax for inline fields, formulas and dice — to HAST.",
+  "description": "Parse RPG-MD - Markdown syntax for inline fields, formulas and dice - to HAST.",
   "keywords": [
     "markdown",
     "ttrpg",

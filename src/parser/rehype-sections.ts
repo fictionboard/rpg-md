@@ -1,10 +1,10 @@
 /**
  * Heading → `<section>` wrapping: every heading and the content up to the next heading of
  * equal or lesser depth become one section, with a hierarchical id, the heading's slug and
- * `(.class)` classes, and a `data-content-type` — the heading's own header mapping, else the
+ * `(.class)` classes, and a `data-content-type` - the heading's own header mapping, else the
  * nearest ancestor section's. Templates' CSS targets these classes, so the bundled-template
  * snapshots guard this file.
- * Only a heading on the document's spine — at the root, or inside a section — opens a
+ * Only a heading on the document's spine - at the root, or inside a section - opens a
  * section; a heading in a quote or a list item stays where it is, as the classifier (`classify.ts`)
  * and so `fill.ts` read it. A heading's text is its rendered text: inline markdown slugs the same
  * as its source (`The *Ring*` and `The Ring`), which is what keeps ids from moving.
@@ -31,7 +31,7 @@ export default function rehypeSections(options: SectionsOptions = {}) {
 
 	return (tree: Root) => {
 		// Deepest first, so a section's children are already sections when its own heading
-		// is wrapped — `findSectionEndIndex`'s h1 case depends on that.
+		// is wrapped - `findSectionEndIndex`'s h1 case depends on that.
 		for (let depth = MAX_HEADING_DEPTH; depth > 0; depth--) {
 			const headingTag = `h${depth}`;
 			visit(tree, 'element', (node: Element, index, parent) => {
@@ -85,8 +85,8 @@ function wrapHeadingInSection(
 }
 
 /**
- * Next heading of equal or lesser depth. An h1 section also ends at an h2 — or at an
- * already-wrapped level-2 section — so an h1 never swallows the h2 sections under it.
+ * Next heading of equal or lesser depth. An h1 section also ends at an h2 - or at an
+ * already-wrapped level-2 section - so an h1 never swallows the h2 sections under it.
  */
 function findSectionEndIndex(
 	children: ElementContent[],
@@ -111,7 +111,7 @@ function findSectionEndIndex(
 
 /**
  * Hierarchical ids, deduped slugs, `(.class)` classes and metadata-free heading text. The
- * id path starts at h2 — an h3 is `h2__h3`, never `h1__h2__h3` — and the section gets the
+ * id path starts at h2 - an h3 is `h2__h3`, never `h1__h2__h3` - and the section gets the
  * same id as its heading (a known duplicate).
  */
 function updateHeadingIds(tree: Root) {
@@ -127,7 +127,7 @@ function updateHeadingIds(tree: Root) {
 		updateElementTextContent(node, stripHeaderMetadata(headerText));
 		const slug = uniqueSlug(toSlug(headerText));
 
-		// Index 0 (h1) is never read — the path starts at h2 — so keeping a stale h1 here
+		// Index 0 (h1) is never read - the path starts at h2 - so keeping a stale h1 here
 		// when an h2 arrives is harmless.
 		hierarchicalIds.length = Math.min(hierarchicalIds.length, depth - 1);
 		hierarchicalIds[depth - 1] = slug;
@@ -177,7 +177,7 @@ function updateElementTextContent(element: Element, newText: string) {
 	cut(element);
 }
 
-/** Every `(.a .b)` group, split on whitespace — the heading's classes. `@role` tokens are not classes. */
+/** Every `(.a .b)` group, split on whitespace - the heading's classes. `@role` tokens are not classes. */
 function extractCustomClasses(text: string): string[] {
 	return [...text.matchAll(/\(\.([^)]+)\)/g)]
 		.flatMap((m) => m[1]?.trim().split(/\s+/) ?? [])
@@ -187,7 +187,7 @@ function extractCustomClasses(text: string): string[] {
 /**
  * The section's class: the first `(.…)` group lowercased and split on spaces, or the slug.
  * Differs from `extractCustomClasses` (first group only, `(.` at index 0 ignored, `.b`
- * kept with its dot) — both are observable in templates' CSS, so neither is unified.
+ * kept with its dot) - both are observable in templates' CSS, so neither is unified.
  */
 function getClass(text: string): string[] {
 	const custom = text.indexOf('(.') > 0 ? /\(\.([^)]+)\)/.exec(text)?.[1] : undefined;
@@ -202,8 +202,8 @@ function stripHeaderMetadata(text: string): string {
 
 /**
  * Top-down, after wrapping: a section with no own content type takes its nearest ancestor
- * section's own type. It cannot happen during wrapping — that runs deepest-first, so a child
- * is wrapped before its parent's type exists — and a depth-keyed lookup would leak a type
+ * section's own type. It cannot happen during wrapping - that runs deepest-first, so a child
+ * is wrapped before its parent's type exists - and a depth-keyed lookup would leak a type
  * from a sibling branch. Real ancestry means an h1's type never reaches the h2s after it:
  * they are its siblings (an h1 section ends at the next h2). Attribute only, never a class —
  * a type-named class would collide with template CSS (`.actor`) and Tailwind (`.table`).

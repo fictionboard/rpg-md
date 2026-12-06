@@ -1,5 +1,5 @@
 /**
- * The one dice parser and roller — `NdM±K`, `d66`, `d100`, and forced notation (`2d6@3,5`): the
+ * The one dice parser and roller - `NdM±K`, `d66`, `d100`, and forced notation (`2d6@3,5`): the
  * notation plus the faces each die showed, which is how a roll is recorded and replayed: a shared
  * roll stores the faces, so every client and the roll log show the same result.
  *
@@ -19,7 +19,7 @@ export interface Dice {
 }
 
 export interface DiceRoll {
-	/** Forced notation of what was rolled — replaying it gives the same total. */
+	/** Forced notation of what was rolled - replaying it gives the same total. */
 	notation: string;
 	/** One face per physical die (two for `d66`). */
 	rolls: number[];

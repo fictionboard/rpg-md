@@ -112,7 +112,7 @@ export interface ValueConfig {
  * apart from a second bracket list.
  *
  * `description` is inline markdown *source* (links and emphasis unrendered; `inlineMarkdown`
- * renders it), `\n` between paragraphs. Written `Label — text` / `Label -- text`, or as the
+ * renders it), `\n` between paragraphs. Written `Label - text` / `Label -- text`, or as the
  * body of a heading in a `Select(#slug)` section. Display only: it never touches the stored value.
  */
 export interface ChoiceOption {
@@ -226,7 +226,7 @@ export interface MediaConfig {
 }
 
 /**
- * What an image is for — one per media item. The Stage's add overlay files under the first three,
+ * What an image is for - one per media item. The Stage's add overlay files under the first three,
  * the Image Bezel's art picker under `bezel`, the Dice pane's tray picker under `tray`;
  * a sheet's `Media(category: portrait)` under any. fictionboard stores it on the
  * Dexie row, so renaming one here strands the items filed under the old name.
@@ -418,11 +418,11 @@ export const COMPONENT_METADATA: Record<
 			'Race: Select([Human, *Elf, Dwarf])',
 			'Class: Select()\n- Fighter\n- *Mage\n- Rogue',
 			'Class: Select([Fighter Mage | fighter_mage, Monk])',
-			'Class: Select()\n- Fighter — Strong in melee.\n- Mage | mage — Fragile, but bends reality.'
+			'Class: Select()\n- Fighter - Strong in melee.\n- Mage | mage - Fragile, but bends reality.'
 		]
 	},
 	Radio: {
-		description: 'A row of pips — one choice, all options visible. Star one for the default.',
+		description: 'A row of pips - one choice, all options visible. Star one for the default.',
 		category: 'input',
 		examples: ['Heritage: Radio([Akoros, *Iruvia, Skovlan])', 'Stress: Pips([Low, Mid, High])']
 	},
@@ -687,7 +687,7 @@ function parseValue(value: string): string | number | boolean {
  * markdown list item under the component.
  *
  * A leading `*` marks the default. Emphasis is the collision, so the star is only a
- * marker when the item does not *also* end in one — `*Mage*` stays italic — and `\*`
+ * marker when the item does not *also* end in one - `*Mage*` stays italic - and `\*`
  * escapes a literal star. Both forms arrive as source text: `rehype-components` reads a
  * list item back out of the body, not its rendered text.
  *
@@ -695,8 +695,8 @@ function parseValue(value: string): string | number | boolean {
  * `*Mage`, `[ ] Mage` a plain option, the box stripped either way
  * (task lists are otherwise static).
  *
- * ` — ` (or ` -- `) splits off a description first, so a description ending in `*x*`
- * cannot read as the label's emphasis and swallow the star. Not `:` — labels hold colons.
+ * ` - ` (or ` -- `) splits off a description first, so a description ending in `*x*`
+ * cannot read as the label's emphasis and swallow the star. Not `:` - labels hold colons.
  */
 export function parseOptionItem(text: string): ChoiceOption {
 	const sep = / (?:—|--) /.exec(text);
@@ -736,7 +736,7 @@ export function optionValue(option: ChoiceOption): string {
 	return option.value ?? option.label;
 }
 
-/** `Class: Select(#classes)` — options from the section whose `data-slug` is `classes`. */
+/** `Class: Select(#classes)` - options from the section whose `data-slug` is `classes`. */
 const SOURCE_REF = /^#([\w-]+)$/;
 
 /** The starred option's stored value, for `Select` and `Radio`. First star wins. */
@@ -752,8 +752,8 @@ function multiDefault(options: ChoiceOption[]): string[] {
 
 /**
  * The fixed-choice components differ in exactly two things: whether their default
- * is one value or many, and which control the renderer draws. Everything else — the
- * bracket list, the `(#slug)` source, the star — is shared, so it is written once
+ * is one value or many, and which control the renderer draws. Everything else - the
+ * bracket list, the `(#slug)` source, the star - is shared, so it is written once
  * here rather than three times with a typo in one of them. `Resource` reads its list
  * the same way and adds only `filter`.
  */
@@ -834,8 +834,8 @@ export function parseFormComponent(text: string): ParsedComponent | undefined {
 /**
  * Every named attribute a component config reads, and the bare flags among them.
  *
- * `parseGenericAttributes` gates on this list because its two shapes — `name value`
- * and a bare `flag` — are otherwise indistinguishable from a default that happens to
+ * `parseGenericAttributes` gates on this list because its two shapes - `name value`
+ * and a bare `flag` - are otherwise indistinguishable from a default that happens to
  * be one or two words: without the gate `Text(John Doe)` parsed to `{John: 'Doe'}`
  * with an empty default, and a one-word default became `{Mage: true}`. An attribute
  * missing from this list is silently read as a default value instead, which is the
@@ -907,7 +907,7 @@ export function parseGenericAttributes(raw: string): ParsedAttributes {
 			continue;
 		}
 
-		// A bracket list is the option list — `Select`, `Radio`, `MultiSelect` and
+		// A bracket list is the option list - `Select`, `Radio`, `MultiSelect` and
 		// `Resource` read it themselves off the raw line. Swallowing it here as the
 		// first positional is what left every fixed choice unable to declare anything
 		// after it.

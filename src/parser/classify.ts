@@ -1,13 +1,13 @@
 /**
  * The line classifier: what every source line of an RPG-MD body *is*, read off the
  * CommonMark parse (`micromark-setup.ts`) rather than guessed from the line's own text
- * — one classifier, so the renderer and the fill agree. It is what keeps a
+ * - one classifier, so the renderer and the fill agree. It is what keeps a
  * `# x` or `Str: 3` inside a fence from being a heading or a field to `fill.ts`.
  *
  * Deliberately not a parser of RPG-MD: it never runs `parseToken` (except to word
  * `bodyWarnings`), never slugs, never renders. It labels lines by index; the callers
  * decide what a label means to them. It takes a body with frontmatter already stripped
- * (`parseFrontmatter`) — an opening `---` block would otherwise read as an `<hr>` and a
+ * (`parseFrontmatter`) - an opening `---` block would otherwise read as an `<hr>` and a
  * paragraph of `key: value` candidates.
  */
 import type { Nodes, Parents } from 'mdast';
@@ -20,7 +20,7 @@ export const LINE_KINDS = ['heading', 'candidate', 'continuation', 'note', 'code
 export type LineKind = (typeof LINE_KINDS)[number];
 
 export type ClassifiedLine =
-	/** A top-level ATX heading. `text` is the raw source after the `#`s, trimmed — `(#id)` included. */
+	/** A top-level ATX heading. `text` is the raw source after the `#`s, trimmed - `(#id)` included. */
 	| { kind: 'heading'; level: number; text: string }
 	/**
 	 * A paragraph line at top level or in a blockquote, not under a code span at its label:
@@ -28,7 +28,7 @@ export type ClassifiedLine =
 	 * indentation, `text` the rest, so `prefix + text` is the source line.
 	 */
 	| { kind: 'candidate'; prefix: string; text: string }
-	/** A list item's paragraph text past its first line — swallowed into the item. */
+	/** A list item's paragraph text past its first line - swallowed into the item. */
 	| { kind: 'continuation'; text: string }
 	/** A one-line `[^…_note_…]:` / `[^…_comment_…]:` editor-note definition. */
 	| { kind: 'note' }
@@ -53,7 +53,7 @@ function splitPrefix(line: string, depth: number): { prefix: string; text: strin
 	return { prefix: line.slice(0, cut), text: line.slice(cut) };
 }
 
-/** Offsets of every single-line code span under `node` — a span over the label or colon makes a line prose. */
+/** Offsets of every single-line code span under `node` - a span over the label or colon makes a line prose. */
 function codeSpans(node: Nodes, out: Array<[number, number]> = []): Array<[number, number]> {
 	if (node.type === 'inlineCode') {
 		const pos = node.position;

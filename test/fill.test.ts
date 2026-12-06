@@ -77,7 +77,7 @@ describe('parseFill', () => {
 	});
 
 	test('an empty value writes no key, so the template default still applies', () => {
-		// The label map read it as the number 0 — `Number('')` — and a blank field
+		// The label map read it as the number 0 - `Number('')` - and a blank field
 		// rendered as a zero. A blank line carries no value at all now.
 		expect(parseFill('## About\n\nName:', template).data).toEqual({});
 	});
@@ -105,7 +105,7 @@ describe('parseFill', () => {
 	});
 
 	test('a value under the wrong heading still resolves by label order', () => {
-		// A heading rename is a text edit, not a reorder — it must not orphan values.
+		// A heading rename is a text edit, not a reorder - it must not orphan values.
 		expect(parseFill('## Who\n\nName: Björn', template).data).toEqual({ about__name: 'Björn' });
 	});
 
@@ -135,7 +135,7 @@ Rating: Number(0-6)
 		const hast = await buildHast(REPEATED_TEMPLATE, 'markdown');
 		const fill = '## Heart\n\nRating: 6\nRating: 4\nRating: 2';
 
-		// Identity is (heading path, label, ordinal) — three ratings, three values, in order.
+		// Identity is (heading path, label, ordinal) - three ratings, three values, in order.
 		expect(Object.values(parseFill(fill, hast).data)).toEqual([6, 4, 2]);
 	});
 
@@ -171,7 +171,7 @@ describe('serializeFill', () => {
 		);
 	});
 
-	test('an option list under a Select is dropped — a fill records the choice', () => {
+	test('an option list under a Select is dropped - a fill records the choice', () => {
 		const src = '## About\n\nClass: Select()\n\n- Fighter\n- Mage\n';
 		const fill = serializeFill(src, template, {});
 		expect(fill).not.toContain('- Fighter');
@@ -187,7 +187,7 @@ describe('serializeFill', () => {
  * Part 4 of the fixed-choices job: a value the slot does not offer is *reported*, not
  * refused. Every assertion here checks the value still landed in `data`.
  */
-describe('parseFill — invalid values', () => {
+describe('parseFill - invalid values', () => {
 	const CHOICES = `## About
 
 Class: Select([Fighter, Mage])
@@ -283,8 +283,8 @@ describe('the sampler sheet', () => {
 		const hast = await buildHast(source, 'markdown');
 		const slots = templateSlots(hast);
 
-		// A distinct value per slot, so a lost or misfiled one — a repeated label landing on
-		// its neighbour's ordinal — is visible.
+		// A distinct value per slot, so a lost or misfiled one - a repeated label landing on
+		// its neighbour's ordinal - is visible.
 		const data = Object.fromEntries(slots.map((slot, i) => [slot.id, i + 1]));
 		const fill = serializeFill(source, hast, data, { template: 'sampler', version: 1 });
 		const parsed = parseFill(fill, hast);

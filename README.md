@@ -1,7 +1,7 @@
 # rpg-md
 
-Character sheets written as Markdown. `rpg-md` parses **RPG-MD** — CommonMark + GFM with
-component lines for fields, formulas and dice — into a [HAST](https://github.com/syntax-tree/hast)
+Character sheets written as Markdown. `rpg-md` parses **RPG-MD** - CommonMark + GFM with
+component lines for fields, formulas and dice - into a [HAST](https://github.com/syntax-tree/hast)
 tree you render however you like. It is the parser behind [FictionBoard](https://github.com/fictionboard).
 
 ```md

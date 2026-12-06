@@ -1,5 +1,5 @@
 /**
- * `withCounterDefault` — a body-first counter's literal rewritten in place, found by the id the
+ * `withCounterDefault` - a body-first counter's literal rewritten in place, found by the id the
  * renderer gives it. Every case is checked by building the result: the id and its new default.
  */
 import { describe, expect, test } from 'bun:test';

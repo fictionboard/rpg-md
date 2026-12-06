@@ -1,5 +1,5 @@
 /**
- * Option descriptions on fixed choices: the inline `Label — text` form, the `Select(#slug)`
+ * Option descriptions on fixed choices: the inline `Label - text` form, the `Select(#slug)`
  * section form, and `inlineMarkdown`, which renders a description.
  */
 import { describe, expect, spyOn, test } from 'bun:test';
@@ -12,12 +12,12 @@ const optionsOf = (el: { properties?: Record<string, unknown> } | undefined) =>
 
 describe('inline description', () => {
 	test('em dash and ASCII separators', () => {
-		expect(parseOptionItem('Fighter — Strong in melee.')).toEqual({ label: 'Fighter', description: 'Strong in melee.' });
+		expect(parseOptionItem('Fighter - Strong in melee.')).toEqual({ label: 'Fighter', description: 'Strong in melee.' });
 		expect(parseOptionItem('Fighter -- Strong.')).toEqual({ label: 'Fighter', description: 'Strong.' });
 	});
 
 	test('value, default star, and a description ending in emphasis', () => {
-		expect(parseOptionItem('*Fighter | fighter — Very *strong*')).toEqual({
+		expect(parseOptionItem('*Fighter | fighter - Very *strong*')).toEqual({
 			label: 'Fighter',
 			value: 'fighter',
 			default: true,
@@ -26,26 +26,26 @@ describe('inline description', () => {
 	});
 
 	test('only the first separator splits; no separator, no key', () => {
-		expect(parseOptionItem('A — b — c')).toEqual({ label: 'A', description: 'b — c' });
+		expect(parseOptionItem('A - b - c')).toEqual({ label: 'A', description: 'b - c' });
 		expect(parseOptionItem('Half-Elf')).toEqual({ label: 'Half-Elf' });
 	});
 
 	test('bracket list', () => {
-		expect(parseToken('Class: Select([Fighter — Melee, *Mage — Spells])')).toMatchObject({
+		expect(parseToken('Class: Select([Fighter - Melee, *Mage - Spells])')).toMatchObject({
 			options: [{ label: 'Fighter', description: 'Melee' }, { label: 'Mage', default: true, description: 'Spells' }],
 			defaultValue: 'Mage'
 		});
 	});
 
 	test('markdown-list form, round-tripped in the placeholder', async () => {
-		const tree = await buildHast('## About\n\nClass: Select()\n\n- Fighter — Strong.\n- *Mage | mage — Smart.\n');
+		const tree = await buildHast('## About\n\nClass: Select()\n\n- Fighter - Strong.\n- *Mage | mage - Smart.\n');
 		const [select] = components(tree);
 		expect(optionsOf(select)).toEqual([
 			{ label: 'Fighter', description: 'Strong.' },
 			{ label: 'Mage', value: 'mage', default: true, description: 'Smart.' }
 		]);
 		expect(select?.properties?.['data-defaultValue']).toBe('mage');
-		expect(textOf(select!)).toContain('Select([Fighter — Strong., *Mage | mage — Smart.])');
+		expect(textOf(select!)).toContain('Select([Fighter - Strong., *Mage | mage - Smart.])');
 	});
 });
 

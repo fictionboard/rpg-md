@@ -114,7 +114,7 @@ describe('lists', () => {
 	});
 
 	// Overturned: the scanner closed the list at any non-item line. CommonMark joins a plain
-	// line under an item to the item — and one Enter is one paragraph, so it is the item's
+	// line under an item to the item - and one Enter is one paragraph, so it is the item's
 	// second paragraph.
 	test('a plain line under an item joins the item', async () => {
 		expect(await html('- Sword\nsharp\n- Shield')).toBe('<ul><li><p>Sword</p><p>sharp</p></li><li><p>Shield</p></li></ul>');
@@ -209,7 +209,7 @@ describe('task lists', () => {
 
 describe('option lists are read as written', () => {
 	test('markup in an item is the option text, not its rendering', async () => {
-		const [select] = components(await buildHast('Class: Select()\n\n- *Fighter | f — Very *strong*\n- Mage `x`\n'));
+		const [select] = components(await buildHast('Class: Select()\n\n- *Fighter | f - Very *strong*\n- Mage `x`\n'));
 		expect(JSON.parse(String(select!.properties['data-options']))).toEqual([
 			{ label: 'Fighter', value: 'f', default: true, description: 'Very *strong*' },
 			{ label: 'Mage `x`' }
@@ -262,12 +262,12 @@ describe('editor notes', () => {
 		expect(await html('[^x_comment_y]: Rating: Number(3)')).toBe('');
 	});
 
-	test('a _note_ footnote is stripped the same way — even when CommonMark reads it as a reference', async () => {
+	test('a _note_ footnote is stripped the same way - even when CommonMark reads it as a reference', async () => {
 		expect(await html('Dolor[^_note_A4D230EE]\n[^_note_A4D230EE]: Mine')).toBe('<p>Dolor</p>');
 		expect(await html('Dolor [^_note_q] x\n\n[^_note_q]: one-word')).toBe('<p>Dolor  x</p>');
 	});
 
-	test('a footnote without the infix is left alone — no GFM footnotes', async () => {
+	test('a footnote without the infix is left alone - no GFM footnotes', async () => {
 		expect(await html('Amet[^src]\n[^src]: Handbook p.12')).toBe('<p>Amet[^src]</p><p>[^src]: Handbook p.12</p>');
 	});
 

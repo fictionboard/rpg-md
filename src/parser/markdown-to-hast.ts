@@ -9,7 +9,7 @@
  *   between items.
  * - A lone `\` line is `<p><br></p>`.
  * - A component line, as the classifier (`classify.ts`) and `parseToken` read it, is one
- *   `<p>` holding the raw line as one text node — no inline markdown, so `rehype-components`
+ *   `<p>` holding the raw line as one text node - no inline markdown, so `rehype-components`
  *   sees the text it always saw. The rule that a code span over the label or colon makes the
  *   line prose comes from the classifier.
  * - A paragraph of nothing but `|` lines is a headless `<table><tbody>`.
@@ -18,7 +18,7 @@
  * Every split paragraph keeps a `position` over its line, so `rehype-components` can read an
  * option's or a description's source text back out of the body.
  *
- * Not component detection, sectioning or the macro pass — those run on the HAST (`hast.ts`).
+ * Not component detection, sectioning or the macro pass - those run on the HAST (`hast.ts`).
  */
 import type { Element, Root as HastRoot } from 'hast';
 import type { Blockquote, List, ListItem, Nodes, Paragraph, Parents, PhrasingContent, RootContent } from 'mdast';
@@ -39,7 +39,7 @@ interface Context {
 	classified: ClassifiedLine[];
 }
 
-/** A block, and how many `>` markers its line really had — fewer than its depth means lazy. */
+/** A block, and how many `>` markers its line really had - fewer than its depth means lazy. */
 interface Placed {
 	node: RootContent;
 	markers: number;
@@ -231,7 +231,7 @@ function paragraph(node: Paragraph, ctx: Context, quotes: number, inItem: boolea
 		const { prefix, markers } = splitPrefix(line, quotes);
 		const from = index === first ? pos.start.offset : ctx.starts[index]! + prefix;
 		const to = ctx.starts[index]! + line.length;
-		// A lazy line is outside the quote — not inside a list item, where it stays with it.
+		// A lazy line is outside the quote - not inside a list item, where it stays with it.
 		lines.push({ index, from, to, text: ctx.source.slice(from, to), markers: inItem ? quotes : index === first ? quotes : markers });
 	}
 	const at = (l: (typeof lines)[number]): Paragraph['position'] => ({
@@ -273,7 +273,7 @@ function paragraph(node: Paragraph, ctx: Context, quotes: number, inItem: boolea
 		if (text === '\\') {
 			place({ type: 'paragraph', children: [], position, data: { hChildren: [{ type: 'element', tagName: 'br', properties: {}, children: [] }] } });
 		} else if (text === '.') {
-			// A spacer: a line of height the renderer hides — the dot stays, so the line keeps its height.
+			// A spacer: a line of height the renderer hides - the dot stays, so the line keeps its height.
 			place({ type: 'paragraph', children: [{ type: 'text', value: '.' }], position, data: { hProperties: { className: ['spacer'] } } });
 		} else if (!inItem && kind?.kind === 'candidate' && parseToken(text)) {
 			place({ type: 'paragraph', children: [{ type: 'text', value: text }], position });

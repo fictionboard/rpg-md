@@ -1,7 +1,7 @@
 /**
- * mdast → HAST for everything RPG-MD renders from markdown — bodies (`markdown-to-hast.ts`),
- * headless table cells and inline text (`inline-markdown.ts`) — so every door has the same
- * fences — refused input is dropped silently:
+ * mdast → HAST for everything RPG-MD renders from markdown - bodies (`markdown-to-hast.ts`),
+ * headless table cells and inline text (`inline-markdown.ts`) - so every door has the same
+ * fences - refused input is dropped silently:
  *
  * - raw `html` nodes are dropped: `allowDangerousHtml` stays off, nothing authored is markup;
  * - an `<a>` whose `href` fails `isSafeUrl` is replaced by its text, an `<img>` loses `src`;

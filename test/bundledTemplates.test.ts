@@ -2,8 +2,8 @@
  * Regression net for template sheets.
  *
  * Every fixture's section ids and class lists are snapshotted. Template CSS is written
- * against exactly these classes — headings become sections whose classes the sheet's
- * stylesheet targets — so any change to rehype-sections that shifts them silently unstyles
+ * against exactly these classes - headings become sections whose classes the sheet's
+ * stylesheet targets - so any change to rehype-sections that shifts them silently unstyles
  * every sheet built on them. The fixtures in `fixtures/templates/` (`<template>.md`) are
  * original sheets; `sampler.md` touches every component type, alias form and section
  * pattern at least once, so a change to any of them moves a snapshot here.
@@ -48,7 +48,7 @@ describe.each(templates)('%s', (name) => {
 	/**
 	 * Ids and section classes are blind to a component's type: swapping a `Select` for a
 	 * `Radio` moves neither. Yet the type decides which renderer draws the field and —
-	 * through the alias — the `div.<alias>` class the template's CSS targets, so it is
+	 * through the alias - the `div.<alias>` class the template's CSS targets, so it is
 	 * pinned on its own.
 	 */
 	test('component types', async () => {

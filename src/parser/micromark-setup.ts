@@ -6,11 +6,11 @@
  * line could be a field to the fill and a code block to the reader. Anything that parses
  * an RPG-MD body as CommonMark takes its configuration from here.
  *
- * `parseInline` is the same configuration with every block construct off — one parser
+ * `parseInline` is the same configuration with every block construct off - one parser
  * for a line's inline markdown wherever it lives.
  *
  * Deliberately not a renderer: no HAST, no sanitising, no RPG-MD component detection.
- * Raw HTML constructs stay on — CommonMark parses them and the renderer drops the nodes
+ * Raw HTML constructs stay on - CommonMark parses them and the renderer drops the nodes
  * (refused input is dropped silently).
  */
 import type { PhrasingContent, Root } from 'mdast';
@@ -77,7 +77,7 @@ const inlineMicromarkExtensions: Extension[] = [
 const inlineMdastExtensions: MdastExtension[] = [gfmStrikethroughFromMarkdown()];
 
 /**
- * One line of inline markdown as mdast phrasing — emphasis, code spans, links, images,
+ * One line of inline markdown as mdast phrasing - emphasis, code spans, links, images,
  * strikethrough, escapes and entities. No definitions are in scope, so a reference
  * link stays text. Leading and trailing whitespace go, as in any CommonMark paragraph.
  */

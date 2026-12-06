@@ -1,7 +1,7 @@
 /**
  * Characterization tests for the component registry.
  *
- * These pin *current* behaviour, quirks included — they exist so a rewrite of parsing or fill
+ * These pin *current* behaviour, quirks included - they exist so a rewrite of parsing or fill
  * has a net, not to describe what parsing ought to do. Where a case is a known wart it
  * is labelled as such.
  */
@@ -36,7 +36,7 @@ describe('resolveComponentName', () => {
 	});
 });
 
-describe('parseToken — one case per core component', () => {
+describe('parseToken - one case per core component', () => {
 	test('Number with default and range', () => {
 		expect(parseToken('Strength: Number(10, 0-20)')).toMatchObject({
 			type: 'Number',
@@ -213,7 +213,7 @@ describe('parseToken — one case per core component', () => {
 	});
 });
 
-describe('parseToken — aliases', () => {
+describe('parseToken - aliases', () => {
 	test('an alias produces the core type and records the alias used', () => {
 		expect(parseToken('Athletics: Skill(2)')).toMatchObject({
 			type: 'Number',
@@ -231,7 +231,7 @@ describe('parseToken — aliases', () => {
 	});
 });
 
-describe('parseToken — ids', () => {
+describe('parseToken - ids', () => {
 	test('id defaults to a slug of the label', () => {
 		expect(parseToken('Max HP: Number(10)')).toMatchObject({ id: 'max_hp' });
 	});
@@ -245,7 +245,7 @@ describe('parseToken — ids', () => {
 	});
 });
 
-describe('parseToken — non-components', () => {
+describe('parseToken - non-components', () => {
 	test('prose is not a component', () => {
 		expect(parseToken('Just a sentence.')).toBeUndefined();
 		expect(parseToken('')).toBeUndefined();
@@ -260,7 +260,7 @@ describe('parseToken — non-components', () => {
 	});
 });
 
-describe('parseToken — known warts', () => {
+describe('parseToken - known warts', () => {
 
 	test('Modifier duplicates the formula into defaultValue', () => {
 		expect(parseToken('Mod: Modifier({@str})')).toMatchObject({ defaultValue: '{@str}' });

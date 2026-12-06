@@ -1,5 +1,5 @@
 /**
- * Characterization tests for the formula evaluator — `{@field_id}` resolution.
+ * Characterization tests for the formula evaluator - `{@field_id}` resolution.
  */
 import { describe, expect, test } from 'bun:test';
 import { evaluateFormula } from '../src/index.ts';

@@ -1,5 +1,5 @@
 /**
- * Characterization tests for buildHast — section wrapping, ids, classes and
+ * Characterization tests for buildHast - section wrapping, ids, classes and
  * component detection. This is the shape every renderer in fictionboard reads.
  */
 import { describe, expect, test } from 'bun:test';
@@ -164,12 +164,12 @@ describe('section wrapping', () => {
 		expect(types).toEqual({ characters: 'Actor', gear: 'Item', rope: 'Item' });
 	});
 
-	test('inheritance follows real ancestry — no type leaks from a sibling branch', async () => {
+	test('inheritance follows real ancestry - no type leaks from a sibling branch', async () => {
 		const types = await contentTypes('## Notes\n### A\n## Stats\n### Str\n');
 		expect(types).toEqual({ notes: 'Note', a: 'Note', stats: undefined, str: undefined });
 	});
 
-	test('an h1 type does not reach the h2s after it — they are siblings', async () => {
+	test('an h1 type does not reach the h2s after it - they are siblings', async () => {
 		const types = await contentTypes('# Characters\n## Zzzz\n');
 		expect(types).toEqual({ characters: 'Actor', zzzz: undefined });
 	});

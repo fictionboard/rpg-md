@@ -1,10 +1,10 @@
 /**
- * YAML-shaped frontmatter, for any object body — not only systems.
+ * YAML-shaped frontmatter, for any object body - not only systems.
  *
  * Deliberately not a YAML parser: the authored vocabulary is scalars, one flat
  * inline list, and one flat nested map, and a real YAML dependency to read that
  * would be the whole library for three shapes. Anything outside those shapes is
- * ignored rather than thrown on — a body that fails to parse must still render.
+ * ignored rather than thrown on - a body that fails to parse must still render.
  */
 
 export type FrontmatterValue = string | string[] | Record<string, string>;
@@ -16,8 +16,8 @@ const KEY_LINE = /^[A-Za-z_][\w.-]*:(\s|$)/;
 
 /**
  * The closing fence's line index, or -1 when the body has no frontmatter. A fenced block counts only
- * when it reads as frontmatter — at least one `key:` line, every other unindented line a `#` comment
- * — because a lone `---` is also markdown's section gap (`<hr>`, CommonMark's thematic break), and a body that
+ * when it reads as frontmatter - at least one `key:` line, every other unindented line a `#` comment
+ * - because a lone `---` is also markdown's section gap (`<hr>`, CommonMark's thematic break), and a body that
  * opens with one must not lose everything up to the next. Indented lines are a key's children, any shape.
  */
 function fenceEnd(lines: string[]): number {
@@ -94,7 +94,7 @@ export function parseFrontmatter(source: string): { data: Frontmatter; body: str
 	return { data, body: lines.slice(end + 1).join('\n') };
 }
 
-/** Narrowing helpers — frontmatter is authored by hand, so nothing is guaranteed. */
+/** Narrowing helpers - frontmatter is authored by hand, so nothing is guaranteed. */
 export function fmString(data: Frontmatter, key: string): string | undefined {
 	const v = data[key];
 	return typeof v === 'string' && v !== '' ? v : undefined;
@@ -112,7 +112,7 @@ export function fmMap(data: Frontmatter, key: string): Record<string, string> | 
 
 /**
  * The same fence scan as `parseFrontmatter`, but keeping the frontmatter as the
- * text the author wrote — what an editor needs to show the two halves in two
+ * text the author wrote - what an editor needs to show the two halves in two
  * panes and put them back together unchanged. `front` excludes the fences.
  */
 export function splitFrontmatter(source: string): { front: string; body: string } {
@@ -124,7 +124,7 @@ export function splitFrontmatter(source: string): { front: string; body: string 
 }
 
 /**
- * Inverse of `splitFrontmatter`. An empty `front` writes no fence at all — an
+ * Inverse of `splitFrontmatter`. An empty `front` writes no fence at all - an
  * empty pair is punctuation, not frontmatter, and `withFrontKey` and
  * `parseBookFile` in fictionboard both read a fence as "there is data here".
  */

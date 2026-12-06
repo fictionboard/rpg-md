@@ -1,7 +1,7 @@
 /**
  * Heading slugs and element text, shared by section wrapping, Fountain scenes and the fill
  * addresser. `fill.ts` must slug a heading exactly as `rehype-sections.ts` does, or a fill's
- * heading path stops matching the section it was written for — so there is one `toSlug`.
+ * heading path stops matching the section it was written for - so there is one `toSlug`.
  * Not a general slugify: it knows RPG-MD's `(#id)`, `(.class)` and `(@role)` heading metadata.
  */
 import type { Nodes } from 'hast';
@@ -30,7 +30,7 @@ export function toSlug(text: string): string {
 }
 
 /**
- * The `key=value` pairs after the id in `(#id key=value …)` — a slide's shot overrides
+ * The `key=value` pairs after the id in `(#id key=value …)` - a slide's shot overrides
  * in fictionboard's stage. A value runs to the next ` key=` or the `)`, so it may hold
  * spaces and commas (`with=letterbox, gap:fade`); it cannot hold `)`.
  */
@@ -44,7 +44,7 @@ export function headingAttrs(text: string): Record<string, string> {
 }
 
 /**
- * The `@role` tokens in a heading's brackets — `(@narrator)`, `(#rolls @narrator @player)`,
+ * The `@role` tokens in a heading's brackets - `(@narrator)`, `(#rolls @narrator @player)`,
  * `(.wide @player)`. A bracket that opens with `@` counts only when every token is a role,
  * so a formula like `(@dex - 10)` in a heading stays text. Any role string is accepted; the
  * app decides which exist (`filterRoles`).

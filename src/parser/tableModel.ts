@@ -5,10 +5,10 @@
  * 1. The first header cell is dice (`d6`, `2d6`, `d66`, `d100`, `2d6+1`; `dice.ts`, never forced) → column 1 is the key.
  * 2. Else, every first cell is a key or range (`3`, `1-2`, `11–16`, `00`) → key column, dice from
  *    the highest key (`d66` when every key is two digits 1–6 and the top is 66).
- * 3. Else uniform: `1dN`, row i is face i. A list is always this — an `<ol>` too, its `start`
+ * 3. Else uniform: `1dN`, row i is face i. A list is always this - an `<ol>` too, its `start`
  *    ignored.
  *
- * Gaps and overlaps are warnings, never errors — an uncovered face rolls "no entry". A row whose
+ * Gaps and overlaps are warnings, never errors - an uncovered face rolls "no entry". A row whose
  * key does not parse gets `min = max = 0`, which no face reaches.
  *
  * The author's `key` / `dice` overrides from frontmatter `tables:` enter as the second argument,
@@ -38,7 +38,7 @@ export interface TableModel {
 
 const KEY = /^(\d+)(?:\s*[-–—]\s*(\d+))?$/;
 
-/** Every face `text` can show, or `null` when it is not table dice — a forced roll is a result, not a die. */
+/** Every face `text` can show, or `null` when it is not table dice - a forced roll is a result, not a die. */
 function faces(text: string): number[] | null {
 	const d = parseDice(text);
 	return d && !d.forced ? diceFaces(d) : null;

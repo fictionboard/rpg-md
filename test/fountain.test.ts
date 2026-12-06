@@ -1,8 +1,8 @@
 /**
- * `buildHast(body, 'fountain')` — a Session body rendered as a script. Pins the shape
+ * `buildHast(body, 'fountain')` - a Session body rendered as a script. Pins the shape
  * fictionboard's `safeHast` has to let through, and that nothing is read as markdown.
  * `parseFountainDocument` is pinned against the spec's own example (fixtures/brick-and-steel.fountain,
- * https://fountain.io/syntax, title page cut — frontmatter is ours) and its rules one by one, and
+ * https://fountain.io/syntax, title page cut - frontmatter is ours) and its rules one by one, and
  * held to its counts on a longer original script that uses every element (fixtures/the-last-ferry.fountain).
  */
 import { readFileSync } from 'node:fs';
@@ -75,7 +75,7 @@ test('centered text is a centered action', async () => {
 });
 
 // One inline parser for bodies, Fountain elements and descriptions.
-test('an element is inline markdown — macros included — and a component line stays raw', async () => {
+test('an element is inline markdown - macros included - and a component line stays raw', async () => {
 	const tree = await buildHast('INT. LAB - DAY\n\nShe takes *the* `key` and [runs](/set fled=1).\n\nNotes: Text(**x**)\n', 'fountain');
 	const action = elements(tree).find((el) => classNames(el).includes('fountain-action'))!;
 	expect(markup(action, ['data-macro'])).toBe('<p>She takes <em>the</em> <code>key</code> and <a data-macro="set">runs</a>.</p>');

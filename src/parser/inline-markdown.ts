@@ -1,16 +1,16 @@
 /**
  * Inline markdown source → HAST children, for text that lives outside a markdown body: an
  * option's `description` (`ChoiceOption`) and each Fountain element (`rehype-fountain.ts`).
- * The same inline parser a body's paragraphs get — CommonMark inline plus GFM strikethrough
+ * The same inline parser a body's paragraphs get - CommonMark inline plus GFM strikethrough
  * (`micromark-setup.ts` `parseInline`), the same url fences (`to-hast.ts`) and the macro pass
- * (`rehype-links.ts`) — so a description renders as its text would in a body.
+ * (`rehype-links.ts`) - so a description renders as its text would in a body.
  *
  * One `br` per `\n`, each line parsed alone, so no construct spans a line (one Enter is one
  * paragraph, as in a body). Not
  * block markdown: no paragraphs, lists, headings or components.
  *
  * `'fountain'` reads emphasis as https://fountain.io/syntax does: `_x_` is underline (`u`), where
- * CommonMark has it italic. The rest already agrees — `***x***` is bold italic, `\*` escapes,
+ * CommonMark has it italic. The rest already agrees - `***x***` is bold italic, `\*` escapes,
  * nothing spans a line. A `__x__` stays bold: the spec has no double underscore.
  */
 import type { Element, ElementContent, Root } from 'hast';
@@ -52,7 +52,7 @@ export function inlineMarkdown(md: string, format: BodyFormat = 'markdown'): Ele
 
 /**
  * Every `_`-delimited emphasis becomes `u`. mdast keeps no marker, so it is read off the line at
- * the node's start offset — which is why this runs before `phrasingToHast` drops positions.
+ * the node's start offset - which is why this runs before `phrasingToHast` drops positions.
  */
 function underline(nodes: PhrasingContent[], line: string): void {
 	for (const node of nodes) {

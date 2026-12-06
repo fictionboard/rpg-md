@@ -3,11 +3,11 @@
  * (`Strength: Number(10)`) becomes a `div.rpg-component` carrying the config as data
  * attributes, with an id unique within the document. Runs after `rehype-sections.ts`
  * (component ids are prefixed with the enclosing section's `data-slug`) and before the
- * macro pass (`rehype-links.ts`). Not heading or section handling — beyond reading a
+ * macro pass (`rehype-links.ts`). Not heading or section handling - beyond reading a
  * choice's `(#slug)` source section into options and splicing it out.
  *
  * Only a `<p>` of plain text is a candidate. `markdown-to-hast.ts` leaves a component line as
- * one raw text node and nothing else does — components are detected on source text — so a
+ * one raw text node and nothing else does - components are detected on source text - so a
  * prose line whose *rendered* text happens to parse (`` `Str`: Number(3) ``, a code span over
  * the label) stays prose. A `<p>` in a list item is never one: the classifier calls it a continuation.
  *
@@ -104,9 +104,9 @@ interface SourceSection {
 }
 
 /**
- * `Class: Select(#classes)`: each direct child section of `#classes` is one option — its
+ * `Class: Select(#classes)`: each direct child section of `#classes` is one option - its
  * heading through `parseOptionItem`, its body (nested sections excluded) the description,
- * one `\n` per element, as its source text — raw markdown, which is what `description` holds.
+ * one `\n` per element, as its source text - raw markdown, which is what `description` holds.
  * Only slugs some choice line references are read; the first section with that slug wins.
  */
 function readSourceSections(tree: Root, source: string | undefined): Map<string, SourceSection> {
@@ -227,7 +227,7 @@ function extractFollowingListOptions(
 /**
  * Component ids have to be unique within a document: a fill addresses a value by
  * `(heading path, label, ordinal)` and reads it back out by component id,
- * so two components answering to one id would collapse into one value — and, in the
+ * so two components answering to one id would collapse into one value - and, in the
  * renderer, into one field that mirrors itself as you type. Bundled templates avoid
  * the clash by hand with `#id` suffixes; nothing makes an author do that, and labels
  * are deliberately not required to be unique.
@@ -268,7 +268,7 @@ function rpgComponentToHast(
 	if (CHOICE_TYPES.has(config.type) && config.options) {
 		const optionStrings = config.options.map((opt: ChoiceOption) => {
 			let text = opt.value ? `${opt.label} | ${opt.value}` : opt.label;
-			if (opt.description) text += ` — ${opt.description.replace(/\n/g, ' ')}`;
+			if (opt.description) text += ` - ${opt.description.replace(/\n/g, ' ')}`;
 			return opt.default ? `*${text}` : text;
 		});
 		componentSyntax += `([${optionStrings.join(', ')}])`;

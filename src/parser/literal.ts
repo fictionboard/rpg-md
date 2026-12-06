@@ -1,12 +1,12 @@
 /**
  * A counter's default rewritten in place, for a body-first document whose value lives in the
- * component line itself — a Plot's `Progress: Checks(0/8)`, a location's `Torches: Number(6, 0-6)`
+ * component line itself - a Plot's `Progress: Checks(0/8)`, a location's `Torches: Number(6, 0-6)`
  * (fictionboard's Clocks: any counter field can be a clock). A fill has no such
  * line: its value replaces the declaration, which is `applyFillOp`'s job, not this one's.
  *
  * The component is found by its `data-component-id`, never re-derived from the line: the id comes
  * off the built tree (`templateSlots`), and the line is found by that slot's `(heading path, label,
- * ordinal)` the way `serializeFill` walks a template — so the id rule (`rehype-components`'
+ * ordinal)` the way `serializeFill` walks a template - so the id rule (`rehype-components`'
  * never-reset section slug, `_2` on collision) lives in one place.
  */
 import { markdownHast } from '../hast.ts';
@@ -17,7 +17,7 @@ import { KNOWN_ATTRIBUTES, parseToken } from './rpg-components-registry.ts';
 
 const KNOWN: ReadonlySet<string> = new Set(KNOWN_ATTRIBUTES);
 
-/** `content` split on top-level commas — `parseGenericAttributes`' split, kept verbatim per part. */
+/** `content` split on top-level commas - `parseGenericAttributes`' split, kept verbatim per part. */
 function splitArgs(content: string): string[] {
 	const parts: string[] = [];
 	let current = '';
@@ -80,7 +80,7 @@ function replaceDefault(text: string, component: string, literal: string): strin
 
 /**
  * `source` with counter `id`'s literal default set to `value`: `Checks(3/8)` (held to `0…total`,
- * whole boxes), `Number(4, 0-6)` (range and attributes kept, no clamp — the caller holds the
+ * whole boxes), `Number(4, 0-6)` (range and attributes kept, no clamp - the caller holds the
  * range). Unchanged when no `Number` or `Checks` component (aliases included) has that id, or
  * `value` is not finite.
  */

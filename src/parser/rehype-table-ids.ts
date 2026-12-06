@@ -1,7 +1,7 @@
 /**
  * `data-table-id` on every `<table>`, `<ul>` and `<ol>`: the address a Rollable Table's config is keyed by
  * in frontmatter `tables:`. The id is
- * the nearest enclosing section's `data-slug` — so a heading's `(#id)` overrides it — then `_2`,
+ * the nearest enclosing section's `data-slug` - so a heading's `(#id)` overrides it - then `_2`,
  * `_3` on collision, the same counter component ids use. Before any heading the base is `table`.
  *
  * Runs after `rehype-components`: a list under a `Select` is that component's options and is
@@ -9,7 +9,7 @@
  * namespace, because `tables:` is one map; a numbered list is a list like any other, so a
  * `1. …` line before a table shifts its id. Not table inference (`tableModel.ts`).
  *
- * Renaming a heading renames its tables' ids and orphans their config — the risk component ids
+ * Renaming a heading renames its tables' ids and orphans their config - the risk component ids
  * already carry.
  */
 import type { Element, Root } from 'hast';

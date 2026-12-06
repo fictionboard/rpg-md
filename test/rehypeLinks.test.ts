@@ -57,7 +57,7 @@ describe('rehypeLinks', () => {
 		expect(anchors(tree)).toHaveLength(0);
 	});
 
-	test('an image is not claimed — whole-line or inline', async () => {
+	test('an image is not claimed - whole-line or inline', async () => {
 		const whole = await buildHast('![Portrait](p.png)', 'markdown');
 		expect(anchors(whole)).toHaveLength(0);
 		expect(find(whole, (el) => el.tagName === 'img')).toHaveLength(1);
@@ -66,12 +66,12 @@ describe('rehypeLinks', () => {
 		expect(anchors(inline)).toHaveLength(0);
 	});
 
-	test('a note footnote is not a link — bracket without parens', async () => {
+	test('a note footnote is not a link - bracket without parens', async () => {
 		const tree = await buildHast('Amet[^src]\n\n[^src]: Handbook p.12', 'markdown');
 		expect(anchors(tree)).toHaveLength(0);
 	});
 
-	test('a macro link keeps its literal brackets — the target holds whitespace', async () => {
+	test('a macro link keeps its literal brackets - the target holds whitespace', async () => {
 		const tree = await buildHast('roll [2d6](/roll 2d6)', 'markdown');
 		expect(anchors(tree)).toHaveLength(0);
 	});

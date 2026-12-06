@@ -1,7 +1,7 @@
 /**
  * Points `package.json` at `dist/` for the length of an `npm pack` / `npm publish`, then puts it back.
  *
- * In the repo `exports` names `src/*.ts`, so the monorepo runs rpg-md unbuilt everywhere — Bun, `tsc`,
+ * In the repo `exports` names `src/*.ts`, so the monorepo runs rpg-md unbuilt everywhere - Bun, `tsc`,
  * and mochi's `target: 'browser'` client build, which honours no custom export condition. The tarball
  * holds only `dist/`, so the packed `package.json` must name it. `prepack` runs this, `postpack` runs
  * it with `--restore`. A pack that dies between the two leaves `package.json.orig` behind: move it back.
@@ -21,7 +21,7 @@ if (process.argv.includes('--restore')) {
 }
 
 if (existsSync(origPath)) {
-	console.error('package.json.orig exists — a previous pack did not restore. Move it back to package.json first.');
+	console.error('package.json.orig exists - a previous pack did not restore. Move it back to package.json first.');
 	process.exit(1);
 }
 

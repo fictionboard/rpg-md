@@ -37,7 +37,7 @@ const processor = unified()
 
 // No rehype-sections: rehype-fountain replaces the whole tree with its own scene
 // sections (ids, `data-slug`), which components then prefix their ids with. No table
-// ids either — a screenplay has no tables. Its elements' inline markdown, macros
+// ids either - a screenplay has no tables. Its elements' inline markdown, macros
 // included, is rendered inside rehype-fountain.
 const fountainProcessor = unified().use(rehypeFountain).use(rehypeComponents).freeze();
 
@@ -49,7 +49,7 @@ const fountainProcessor = unified().use(rehypeFountain).use(rehypeComponents).fr
  * `'fountain'` skips markdown's block structure: the body goes in as one text node, so a
  * `# ` or `- ` line is never a heading or a list.
  *
- * There was an `'html'` format that handed the body to parse5 raw — a
+ * There was an `'html'` format that handed the body to parse5 raw - a
  * script-injection door with no caller that needed it. Do not bring it back: in
  * `'markdown'`, raw HTML is dropped (`to-hast.ts`), so nothing an author writes becomes markup.
  *
@@ -70,7 +70,7 @@ export async function buildHast(
 }
 
 /**
- * A markdown body (frontmatter already stripped) to its tree, synchronously — `buildHast`'s own
+ * A markdown body (frontmatter already stripped) to its tree, synchronously - `buildHast`'s own
  * work, for a pure string rewrite that must stay sync (`literal.ts`). Not exported from the package.
  */
 export function markdownHast(body: string): Root {
