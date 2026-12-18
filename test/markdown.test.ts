@@ -204,6 +204,9 @@ describe('task lists', () => {
 
 		const [multi] = components(await buildHast('Tags: MultiSelect()\n- [x] a\n- [ ] b\n- [x] c'));
 		expect(JSON.parse(String(multi!.properties['data-defaultValue']))).toEqual(['a', 'c']);
+
+		const [list] = components(await buildHast('Tags: Checklist()\n- [x] a\n- [ ] b\n- [x] c'));
+		expect(JSON.parse(String(list!.properties['data-defaultValue']))).toEqual(['a', 'c']);
 	});
 });
 

@@ -156,6 +156,20 @@ export interface MultiSelectConfig {
 	source?: string;
 }
 
+/**
+ * Several choices, every option visible - `MultiSelect`'s twin exactly as `Radio` is
+ * `Select`'s. Its own type because the control differs; the value is the same `string[]`.
+ */
+export interface ChecklistConfig {
+	type: 'Checklist';
+	alias: string;
+	label: string;
+	id: string;
+	defaultValue: string[];
+	options?: ChoiceOption[];
+	source?: string;
+}
+
 export interface ModifierConfig {
 	type: 'Modifier';
 	alias: string;
@@ -248,6 +262,7 @@ export type AnyComponentConfig =
 	| SelectConfig
 	| RadioConfig
 	| MultiSelectConfig
+	| ChecklistConfig
 	| ModifierConfig
 	| RollConfig
 	| DiceConfig
@@ -271,6 +286,7 @@ export const VALID_COMPONENTS = [
 	'Action',
 	'Actor',
 	'Checks',
+	'Checklist',
 	'Computed',
 	'Dice',
 	'Media',
@@ -433,6 +449,11 @@ export const COMPONENT_METADATA: Record<
 			'Skills: MultiSelect([Stealth, Lockpicking, Persuasion])',
 			'Conditions: MultiSelect([Cold, *Haunted, *Vicious])'
 		]
+	},
+	Checklist: {
+		description: 'A list of checkboxes - several choices, all options visible. Star every option that starts checked.',
+		category: 'input',
+		examples: ['Conditions: Checklist([Cold, *Haunted, Obsessed])', 'Gear: Checklist()\n- Rope\n- [x] Lantern']
 	},
 	Action: {
 		description: 'Interactive button/action',
@@ -695,12 +716,12 @@ function parseValue(value: string): string | number | boolean {
  * `*Mage`, `[ ] Mage` a plain option, the box stripped either way
  * (task lists are otherwise static).
  *
- * ` — ` (em dash, or ` -- `) splits off a description first - a plain ` - ` does not, so a
- * label may hold a hyphen. It splits first, so a description ending in `*x*`
+ * ` - `, ` -- ` or ` — ` (em dash), spaces on both sides, splits off a description at the first
+ * one, so a label may hold an unspaced hyphen (`Half-elf`) but not a spaced one. It splits first, so a description ending in `*x*`
  * cannot read as the label's emphasis and swallow the star. Not `:` - labels hold colons.
  */
 export function parseOptionItem(text: string): ChoiceOption {
-	const sep = / (?:—|--) /.exec(text);
+	const sep = / (?:—|--|-) /.exec(text);
 	const description = sep ? text.slice(sep.index + sep[0].length).trim() : '';
 	let trimmed = (sep ? text.slice(0, sep.index) : text).trim();
 	let isDefault = false;
@@ -746,7 +767,7 @@ function singleDefault(options: ChoiceOption[]): string | undefined {
 	return starred ? optionValue(starred) : undefined;
 }
 
-/** Every starred option, for `MultiSelect`. */
+/** Every starred option, for `MultiSelect` and `Checklist`. */
 function multiDefault(options: ChoiceOption[]): string[] {
 	return options.filter((option) => option.default).map(optionValue);
 }
@@ -908,7 +929,7 @@ export function parseGenericAttributes(raw: string): ParsedAttributes {
 			continue;
 		}
 
-		// A bracket list is the option list - `Select`, `Radio`, `MultiSelect` and
+		// A bracket list is the option list - `Select`, `Radio`, `MultiSelect`, `Checklist` and
 		// `Resource` read it themselves off the raw line. Swallowing it here as the
 		// first positional is what left every fixed choice unable to declare anything
 		// after it.
@@ -959,6 +980,9 @@ const formulaOf = (raw: string) => raw.match(/\{([^}]+)\}/)?.[1];
 /** A fixed choice that picks one option. */
 const single: ComponentParser = (parsed, attrs) => buildChoice(false, parsed.raw, attrs);
 
+/** A fixed choice that picks several. */
+const multi: ComponentParser = (parsed, attrs) => buildChoice(true, parsed.raw, attrs);
+
 /**
  * Component-specific parsers
  */
@@ -1002,7 +1026,8 @@ export const componentParsers: Record<ComponentName, ComponentParser> = {
 
 	Select: single,
 	Radio: single,
-	MultiSelect: (parsed, attrs) => buildChoice(true, parsed.raw, attrs),
+	MultiSelect: multi,
+	Checklist: multi,
 
 	Modifier: (parsed, attrs) => ({
 		formula: formulaOf(parsed.raw),

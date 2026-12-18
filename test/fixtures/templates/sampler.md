@@ -30,6 +30,7 @@ Temper: Radio([Calm, *Restless, Fierce])
 Upbringing: Pips([Village, Road, Harbour])
 Quirks: MultiSelect([Hums, *Fidgets, Collects buttons, Talks to birds])
 Habits: Choices([Early riser, Night owl])
+Burdens: Checklist([Rope, *Lantern, Chalk])
 Path: Select(#paths)
 Själv-bild: Text
 Look: Description

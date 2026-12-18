@@ -188,16 +188,20 @@ section, consecutive lines merge into one element, and the old heuristic `data-c
 A footnote whose id contains `_note_` or `_comment_` is an **editor note** (`notes.ts`): a one-line definition is a classifier `note`, removed by the renderer and
 skipped by fill; inline markers are removed from text nodes, never from code.
 
-All 16 component types and their aliases live in `rpg-components-registry.ts` - the single source of
+All 17 component types and their aliases live in `rpg-components-registry.ts` - the single source of
 truth. Aliases (`Skill → Number`, `Description → TextArea`, `Pips → Radio`) resolve before parsing.
 `COMPONENT_METADATA` is typed to cover every one of them, so a new type cannot land undocumented.
 
-Four of them are **fixed choices** - `Select`, `Radio`, `MultiSelect`, `Checks` - and they share one
-option reader, `parseOptionItem`, whichever form the options were written in (a bracket list, or a
+`Radio` and `Checklist` parse exactly as `Select` and `MultiSelect` - one value and a `string[]` - and
+differ only in the control a renderer draws: every option visible rather than behind a trigger. They
+are separate types, not a flag, so a template's alias and its CSS stay tied to one control.
+
+Five of them are **fixed choices** - `Select`, `Radio`, `MultiSelect`, `Checklist`, `Checks` - and
+the first four share one option reader, `parseOptionItem`, whichever form the options were written in (a bracket list, or a
 markdown list under the line). A `*` prefix marks the default - so does a task box `[x]` on a list
 option, and `[ ]` is a plain one; the label is the stored value unless
-the author wrote `Label | value`. A ` — ` (em dash) or ` -- ` splits off a `description` (raw inline
-markdown, split off *before* the star and pipe are read); a plain ` - ` does not, so a label may hold a hyphen. List options and source-section descriptions are
+the author wrote `Label | value`. A ` - `, ` -- ` or ` — ` (em dash), spaced, splits off a `description` at the first one (raw inline
+markdown, split off *before* the star and pipe are read); an unspaced hyphen (`Half-elf`) stays in the label. List options and source-section descriptions are
 read from the body's source text by position, so they are what the author wrote. `(#slug)` sets `source` and
 `rehype-components` reads that section's direct child sections as options (`readSourceSections`,
 before the visit, from the untouched tree), then splices the section out *after* the visit, so ids

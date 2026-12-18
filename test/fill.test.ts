@@ -177,6 +177,12 @@ describe('serializeFill', () => {
 		expect(fill).not.toContain('- Fighter');
 	});
 
+	test('an option list under a Checklist is dropped too', () => {
+		const src = '## About\n\nGear: Checklist()\n\n- Rope\n- Lantern\n';
+		const fill = serializeFill(src, template, {});
+		expect(fill).not.toContain('- Rope');
+	});
+
 	test('frontmatter declares the template and its version', () => {
 		const fill = serializeFill(TEMPLATE, template, {}, { template: 'simple-rpg', version: 3 });
 		expect(fill.startsWith('---\ntemplate: simple-rpg\nversion: 3\n---\n')).toBe(true);
@@ -193,6 +199,7 @@ describe('parseFill - invalid values', () => {
 Class: Select([Fighter, Mage])
 Heritage: Radio([Akoros, The Dagger Isles])
 Conditions: MultiSelect([Cold, Haunted])
+Gear: Checklist([Rope, Lantern])
 Awe: Checks(0/5)
 Patron: Select(#patrons)
 Strength: Number(0-20)
@@ -236,6 +243,13 @@ Strength: Number(0-20)
 		expect(doc.invalid).toHaveLength(1);
 		expect(parseFill('## About\n\nConditions: [Cold, Haunted]', choices).invalid).toEqual([]);
 		expect(parseFill('## About\n\nConditions: []', choices).invalid).toEqual([]);
+	});
+
+	test('a Checklist validates like a MultiSelect', () => {
+		expect(parseFill('## About\n\nGear: [Rope, Lantern]', choices).invalid).toEqual([]);
+		const doc = parseFill('## About\n\nGear: [Rope, Torch]', choices);
+		expect(doc.data['about__gear']).toEqual(['Rope', 'Torch']);
+		expect(doc.invalid).toHaveLength(1);
 	});
 
 	test('a Radio validates like a Select, multi-word labels included', () => {

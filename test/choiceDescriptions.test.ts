@@ -66,11 +66,12 @@ Not part of it.
 
 Class: Radio(#classes)
 Classes: MultiSelect(#classes)
+Picks: Checklist(#classes)
 `;
 
 	test('child headings are options, bodies descriptions, stars defaults', async () => {
 		const tree = await buildHast(DOC);
-		const [radio, multi] = components(tree);
+		const [radio, multi, list] = components(tree);
 		const expected = [
 			{ label: 'Fighter', description: 'Strong in [melee](/rules).\nSecond paragraph.' },
 			{ label: 'Mage', value: 'mage', default: true }
@@ -80,12 +81,14 @@ Classes: MultiSelect(#classes)
 		expect(radio?.properties?.['data-source']).toBe('classes');
 		expect(optionsOf(multi)).toEqual(expected);
 		expect(JSON.parse(String(multi?.properties?.['data-defaultValue']))).toEqual(['mage']);
+		expect(optionsOf(list)).toEqual(expected);
+		expect(JSON.parse(String(list?.properties?.['data-defaultValue']))).toEqual(['mage']);
 	});
 
 	test('the source section is spliced out; ids are unchanged', async () => {
 		const tree = await buildHast(DOC);
 		expect(elementsByTag(tree, 'section').map((s) => s.properties?.['data-slug'])).toEqual(['sheet']);
-		expect(components(tree).map((c) => c.properties?.['data-component-id'])).toEqual(['sheet__class', 'sheet__classes']);
+		expect(components(tree).map((c) => c.properties?.['data-component-id'])).toEqual(['sheet__class', 'sheet__classes', 'sheet__picks']);
 	});
 
 	test('a source after its component resolves too', async () => {

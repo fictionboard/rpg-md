@@ -132,6 +132,19 @@ describe('parseToken - one case per core component', () => {
 		});
 	});
 
+	test('Checklist defaultValue is always an array', () => {
+		expect(parseToken('Gear: Checklist([Rope, Lantern])')).toMatchObject({
+			type: 'Checklist',
+			defaultValue: []
+		});
+	});
+
+	test('Checklist collects every star', () => {
+		expect(parseToken('Conditions: Checklist([Cold, *Haunted, *Vicious])')).toMatchObject({
+			defaultValue: ['Haunted', 'Vicious']
+		});
+	});
+
 	test('Computed and Modifier lift the formula out of the braces', () => {
 		expect(parseToken('Total: Computed({@str + @dex})')).toMatchObject({
 			type: 'Computed',

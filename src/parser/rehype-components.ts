@@ -21,7 +21,7 @@ import { parseOptionItem, parseToken, type ChoiceOption } from './rpg-components
 import { textOf } from './slug.ts';
 
 /** The components whose options can come from a markdown list under the line. */
-const CHOICE_TYPES: ReadonlySet<string> = new Set(['Select', 'Radio', 'MultiSelect']);
+const CHOICE_TYPES: ReadonlySet<string> = new Set(['Select', 'Radio', 'MultiSelect', 'Checklist']);
 
 /** A `<p>` that may be a component line: plain text only, not in a list item. */
 function candidateText(node: Element, parent: Parents | undefined): string | null {
@@ -94,7 +94,7 @@ export default function rehypeComponents() {
 function applyOptions(config: any, options: ChoiceOption[]) {
 	config.options = options;
 	const starred = options.filter((o) => o.default).map((o) => o.value ?? o.label);
-	if (config.type === 'MultiSelect') config.defaultValue = starred;
+	if (config.type === 'MultiSelect' || config.type === 'Checklist') config.defaultValue = starred;
 	else if (starred.length) config.defaultValue ??= starred[0];
 }
 
