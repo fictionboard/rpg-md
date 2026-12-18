@@ -695,7 +695,8 @@ function parseValue(value: string): string | number | boolean {
  * `*Mage`, `[ ] Mage` a plain option, the box stripped either way
  * (task lists are otherwise static).
  *
- * ` - ` (or ` -- `) splits off a description first, so a description ending in `*x*`
+ * ` — ` (em dash, or ` -- `) splits off a description first - a plain ` - ` does not, so a
+ * label may hold a hyphen. It splits first, so a description ending in `*x*`
  * cannot read as the label's emphasis and swallow the star. Not `:` - labels hold colons.
  */
 export function parseOptionItem(text: string): ChoiceOption {

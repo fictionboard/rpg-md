@@ -196,8 +196,8 @@ Four of them are **fixed choices** - `Select`, `Radio`, `MultiSelect`, `Checks` 
 option reader, `parseOptionItem`, whichever form the options were written in (a bracket list, or a
 markdown list under the line). A `*` prefix marks the default - so does a task box `[x]` on a list
 option, and `[ ]` is a plain one; the label is the stored value unless
-the author wrote `Label | value`. A ` - ` / ` -- ` splits off a `description` (raw inline
-markdown, split off *before* the star and pipe are read). List options and source-section descriptions are
+the author wrote `Label | value`. A ` — ` (em dash) or ` -- ` splits off a `description` (raw inline
+markdown, split off *before* the star and pipe are read); a plain ` - ` does not, so a label may hold a hyphen. List options and source-section descriptions are
 read from the body's source text by position, so they are what the author wrote. `(#slug)` sets `source` and
 `rehype-components` reads that section's direct child sections as options (`readSourceSections`,
 before the visit, from the untouched tree), then splices the section out *after* the visit, so ids
