@@ -200,13 +200,28 @@ Five of them are **fixed choices** - `Select`, `Radio`, `MultiSelect`, `Checklis
 the first four share one option reader, `parseOptionItem`, whichever form the options were written in (a bracket list, or a
 markdown list under the line). A `*` prefix marks the default - so does a task box `[x]` on a list
 option, and `[ ]` is a plain one; the label is the stored value unless
-the author wrote `Label | value`. A ` - `, ` -- ` or ` — ` (em dash), spaced, splits off a `description` at the first one (raw inline
+the author wrote `Label | value`. A ` - `, ` -- `, ` – ` (en dash) or ` — ` (em dash), spaced, splits off a `description` at the first one (raw inline
 markdown, split off *before* the star and pipe are read); an unspaced hyphen (`Half-elf`) stays in the label. List options and source-section descriptions are
 read from the body's source text by position, so they are what the author wrote. `(#slug)` sets `source` and
 `rehype-components` reads that section's direct child sections as options (`readSourceSections`,
 before the visit, from the untouched tree), then splices the section out *after* the visit, so ids
 are what they would be without it. `fill.ts` validates the resolved list like any other.
 `inlineMarkdown(md)` (above) turns a description into HAST for the renderers.
+
+**Option groups.** In the markdown-list form a top-level item with a nested list is a heading, read
+through `parseOptionItem` too (so `| value` gives it one; its star and description are dropped); its
+children are the options, each carrying `group: { label, value? }`. Items without children are
+ungrouped options. One level - a list nested deeper is not read. `options` stays one flat list, so
+stars, `slotValues` and fills work unchanged, and groups reach renderers only through `data-options`:
+the rebuilt placeholder line has no way to write them. A `(#slug)` source has no groups (its nested
+sections are excluded from descriptions, as before).
+
+**`@field_id` in the brackets** (`Select(@identity__profession)`) sets `dependsOn` - the full
+`data-component-id` of the field whose value picks the visible groups, spelled as a formula's
+`@field_id`. Like `#slug`, it is never a default and may sit anywhere among the arguments
+(`parseGenericAttributes` keeps every positional in `positional`); only the choice parser reads it (`Resource`
+shares it and ignores the field), so `Text(@x)` keeps `@x` as its default. Filtering is the renderer's - fictionboard filters
+`Select` only.
 
 `parseGenericAttributes` reads a positional default only for arguments that are **not** a bracket list
 and **not** in `KNOWN_ATTRIBUTES`. That allow-list is load-bearing: without the gate `Text(John Doe)`

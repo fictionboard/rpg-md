@@ -26,6 +26,15 @@ Calling: Select
 - Ferryman
 - Beekeeper
 
+Craft: Select(@identity__calling)
+
+- Cartographer
+  - Coastlines
+  - *Star charts
+- Lamplighter | lamplighter
+  - Oil lamps
+- Odd jobs
+
 Temper: Radio([Calm, *Restless, Fierce])
 Upbringing: Pips([Village, Road, Harbour])
 Quirks: MultiSelect([Hums, *Fidgets, Collects buttons, Talks to birds])

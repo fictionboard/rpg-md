@@ -17,7 +17,7 @@
 import { visit } from 'unist-util-visit';
 import type { Element, ElementContent, Parents, Root, RootContent } from 'hast';
 import { COMMENT_MARKER } from './notes.ts';
-import { parseOptionItem, parseToken, type ChoiceOption } from './rpg-components-registry.ts';
+import { parseOptionItem, parseToken, type ChoiceGroup, type ChoiceOption } from './rpg-components-registry.ts';
 import { textOf } from './slug.ts';
 
 /** The components whose options can come from a markdown list under the line. */
@@ -185,6 +185,9 @@ function optionText(li: Element, source: string | undefined): string {
 		.trim();
 }
 
+const listItems = (list: Element): Element[] =>
+	list.children.filter((c): c is Element => c.type === 'element' && c.tagName === 'li');
+
 const isBlank = (node: ElementContent): boolean =>
 	node.type === 'text' ? !node.value.trim() : node.type === 'element' && node.tagName === 'br';
 
@@ -209,12 +212,27 @@ function extractFollowingListOptions(
 		if (sibling.tagName === 'p' && (sibling.children.every(isBlank) || isSpacer(sibling))) continue;
 
 		if (sibling.tagName === 'ul' || sibling.tagName === 'ol') {
-			for (const listItem of sibling.children) {
-				if (listItem.type !== 'element' || listItem.tagName !== 'li') continue;
+			for (const listItem of listItems(sibling)) {
 				const text = optionText(listItem, source);
+				if (!text) continue;
 				// One reader for both forms, so `Label | value` and the `*` default
 				// mean the same thing under a component as they do inside its brackets.
-				if (text) options.push(parseOptionItem(text));
+				const nested = listItem.children.find(
+					(c): c is Element => c.type === 'element' && (c.tagName === 'ul' || c.tagName === 'ol')
+				);
+				if (!nested) {
+					options.push(parseOptionItem(text));
+					continue;
+				}
+				// A heading: its star and description are dropped, it is never selectable.
+				const heading = parseOptionItem(text);
+				const group: ChoiceGroup = { label: heading.label };
+				if (heading.value !== undefined) group.value = heading.value;
+				// One level only: a list nested deeper is not read.
+				for (const child of listItems(nested)) {
+					const childText = optionText(child, source);
+					if (childText) options.push({ ...parseOptionItem(childText), group });
+				}
 			}
 			siblings.splice(currentIndex, 1);
 		}
@@ -262,8 +280,10 @@ function rpgComponentToHast(
 	}
 
 	// The original line, rebuilt so the renderer can re-parse the component from the tree.
-	// Round-trips: a `| value`, a `*` default and a description are written back; a
-	// description's paragraphs collapse to one line (`data-options` keeps the `\n`).
+	// Round-trips: a `| value`, a `*` default, a description and an `@field` dependency are
+	// written back; a description's paragraphs collapse to one line (`data-options` keeps the
+	// `\n`). Option groups do not: a bracket list has no way to write one, so they live only
+	// in `data-options`, which is what renderers read.
 	let componentSyntax = `${config.label}: ${config.alias}`;
 	if (CHOICE_TYPES.has(config.type) && config.options) {
 		const optionStrings = config.options.map((opt: ChoiceOption) => {
@@ -271,7 +291,8 @@ function rpgComponentToHast(
 			if (opt.description) text += ` - ${opt.description.replace(/\n/g, ' ')}`;
 			return opt.default ? `*${text}` : text;
 		});
-		componentSyntax += `([${optionStrings.join(', ')}])`;
+		const dependency = config.dependsOn ? `, @${config.dependsOn}` : '';
+		componentSyntax += `([${optionStrings.join(', ')}]${dependency})`;
 	}
 	const labelSlug = config.label
 		.toLowerCase()

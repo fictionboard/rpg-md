@@ -27,6 +27,11 @@ export interface ParsedAttributes {
 	defaultValue?: string | number | boolean;
 	range?: { min: number; max: number };
 	attributes: Record<string, string | number | boolean>;
+	/**
+	 * Every positional argument in order; `defaultValue` is the first. A fixed choice reads
+	 * its `#slug` source and `@field` dependency out of these, wherever they sit.
+	 */
+	positional?: Array<string | number | boolean>;
 }
 
 /**
@@ -120,6 +125,18 @@ export interface ChoiceOption {
 	value?: string;
 	default?: boolean;
 	description?: string;
+	/**
+	 * The option group it sits in: a top-level list item with a nested list is a heading, not
+	 * an option, and its children carry it here. Display and matching only - a group is never
+	 * a stored value. Matched against a dependency's value as `value ?? label`.
+	 */
+	group?: ChoiceGroup;
+}
+
+/** An option group's heading, read like an option: `Artist | artist` gives it a value. */
+export interface ChoiceGroup {
+	label: string;
+	value?: string;
 }
 
 export interface SelectConfig {
@@ -130,6 +147,8 @@ export interface SelectConfig {
 	defaultValue?: string;
 	options?: ChoiceOption[];
 	source?: string;
+	/** `Select(@field_id)`: the full component id whose value picks the visible option groups. */
+	dependsOn?: string;
 }
 
 /**
@@ -144,6 +163,8 @@ export interface RadioConfig {
 	defaultValue?: string;
 	options?: ChoiceOption[];
 	source?: string;
+	/** `Select(@field_id)`: the full component id whose value picks the visible option groups. */
+	dependsOn?: string;
 }
 
 export interface MultiSelectConfig {
@@ -154,6 +175,8 @@ export interface MultiSelectConfig {
 	defaultValue: string[];
 	options?: ChoiceOption[];
 	source?: string;
+	/** `Select(@field_id)`: the full component id whose value picks the visible option groups. */
+	dependsOn?: string;
 }
 
 /**
@@ -168,6 +191,8 @@ export interface ChecklistConfig {
 	defaultValue: string[];
 	options?: ChoiceOption[];
 	source?: string;
+	/** `Select(@field_id)`: the full component id whose value picks the visible option groups. */
+	dependsOn?: string;
 }
 
 export interface ModifierConfig {
@@ -427,33 +452,50 @@ export const COMPONENT_METADATA: Record<
 		examples: ['Total: Computed({@str + @dex})', 'AC: Computed({10 + @dex_mod})']
 	},
 	Select: {
-		description: 'Dropdown selection. Star an option to make it the default.',
+		description:
+			'One choice, picked in a dialog. Star an option to make it the default; `Label | value` stores a value other than the label; ` - `, ` -- ` or ` — ` after an option starts its description. `(#slug)` reads the options from that section\'s child headings. A nested list groups options under headings; `@field_id` in the brackets shows only the groups matching that field.',
 		category: 'input',
 		examples: [
 			'Class: Select([Fighter, Mage, Rogue])',
 			'Race: Select([Human, *Elf, Dwarf])',
 			'Class: Select()\n- Fighter\n- *Mage\n- Rogue',
 			'Class: Select([Fighter Mage | fighter_mage, Monk])',
-			'Class: Select()\n- Fighter - Strong in melee.\n- Mage | mage - Fragile, but bends reality.'
+			'Class: Select()\n- Fighter - Strong in melee.\n- Mage | mage -- Fragile, but bends reality.\n- Rogue — Quick and quiet.',
+			'Class: Select(#classes)',
+			'Kit: Select()\n- Martial\n  - Sword\n  - *Spear\n- Arcane\n  - Wand',
+			'Specialty: Select(@identity__class)\n- Fighter\n  - Duelist\n- Mage\n  - Seer'
 		]
 	},
 	Radio: {
-		description: 'A row of pips - one choice, all options visible. Star one for the default.',
+		description:
+			'A row of pips - one choice, all options visible; the option syntax is Select\'s. Star one for the default. Options with descriptions stack as a list.',
 		category: 'input',
-		examples: ['Heritage: Radio([Akoros, *Iruvia, Skovlan])', 'Stress: Pips([Low, Mid, High])']
+		examples: [
+			'Heritage: Radio([Akoros, *Iruvia, Skovlan])',
+			'Stress: Pips([Low, Mid, High])',
+			'Move: Radio()\n- Sneak - Get past unseen.\n- Charge - Straight at them.',
+			'Move: Radio(#moves)'
+		]
 	},
 	MultiSelect: {
-		description: 'Multiple selection. Star every option that starts selected.',
+		description:
+			'Several choices, picked in a dialog; the option syntax is Select\'s. Star (or `[x]`) every option that starts selected.',
 		category: 'input',
 		examples: [
 			'Skills: MultiSelect([Stealth, Lockpicking, Persuasion])',
-			'Conditions: MultiSelect([Cold, *Haunted, *Vicious])'
+			'Conditions: MultiSelect([Cold, *Haunted, *Vicious])',
+			'Training: MultiSelect()\n- Athletics - Run, climb, swim.\n- [x] Study - Books and lore.'
 		]
 	},
 	Checklist: {
-		description: 'A list of checkboxes - several choices, all options visible. Star every option that starts checked.',
+		description:
+			'A list of checkboxes - several choices, all options visible; the option syntax is Select\'s. Star (or `[x]`) every option that starts checked.',
 		category: 'input',
-		examples: ['Conditions: Checklist([Cold, *Haunted, Obsessed])', 'Gear: Checklist()\n- Rope\n- [x] Lantern']
+		examples: [
+			'Conditions: Checklist([Cold, *Haunted, Obsessed])',
+			'Gear: Checklist()\n- Rope\n- [x] Lantern',
+			'Gear: Checklist()\n- Rope - Fifty feet.\n- Lantern | lamp -- Lights a room.'
+		]
 	},
 	Action: {
 		description: 'Interactive button/action',
@@ -716,12 +758,12 @@ function parseValue(value: string): string | number | boolean {
  * `*Mage`, `[ ] Mage` a plain option, the box stripped either way
  * (task lists are otherwise static).
  *
- * ` - `, ` -- ` or ` — ` (em dash), spaces on both sides, splits off a description at the first
+ * ` - `, ` -- `, ` – ` (en dash) or ` — ` (em dash), spaces on both sides, splits off a description at the first
  * one, so a label may hold an unspaced hyphen (`Half-elf`) but not a spaced one. It splits first, so a description ending in `*x*`
  * cannot read as the label's emphasis and swallow the star. Not `:` - labels hold colons.
  */
 export function parseOptionItem(text: string): ChoiceOption {
-	const sep = / (?:—|--|-) /.exec(text);
+	const sep = / (?:—|–|--|-) /.exec(text);
 	const description = sep ? text.slice(sep.index + sep[0].length).trim() : '';
 	let trimmed = (sep ? text.slice(0, sep.index) : text).trim();
 	let isDefault = false;
@@ -761,6 +803,12 @@ export function optionValue(option: ChoiceOption): string {
 /** `Class: Select(#classes)` - options from the section whose `data-slug` is `classes`. */
 const SOURCE_REF = /^#([\w-]+)$/;
 
+/**
+ * `Specialty: Select(@identity__profession)` - the full `data-component-id` of the field
+ * whose value filters the option groups, spelled as a formula's `@field_id`.
+ */
+const DEPENDS_REF = /^@([\w-]+)$/;
+
 /** The starred option's stored value, for `Select` and `Radio`. First star wins. */
 function singleDefault(options: ChoiceOption[]): string | undefined {
 	const starred = options.find((option) => option.default);
@@ -780,12 +828,18 @@ function multiDefault(options: ChoiceOption[]): string[] {
  * the same way and adds only `filter`.
  */
 function buildChoice(isMulti: boolean, raw: string, attrs: ParsedAttributes): Record<string, any> {
-	// `(#slug)` reaches here as the positional default; it is the source, never a default.
-	const ref = typeof attrs.defaultValue === 'string' ? SOURCE_REF.exec(attrs.defaultValue) : null;
+	// `(#slug)` and `(@field)` reach here as positionals; they are the source and the
+	// dependency, never a default. The default is the first positional that is neither.
+	const positional = attrs.positional ?? (attrs.defaultValue === undefined ? [] : [attrs.defaultValue]);
+	const textual = positional.filter((p): p is string => typeof p === 'string');
+	const ref = textual.map((p) => SOURCE_REF.exec(p)).find(Boolean) ?? null;
+	const dependsOn = textual.map((p) => DEPENDS_REF.exec(p)).find(Boolean)?.[1];
+	const fallback = positional.find((p) => typeof p !== 'string' || !(SOURCE_REF.test(p) || DEPENDS_REF.test(p)));
 	const config: Record<string, any> = {
-		defaultValue: isMulti ? [] : ref ? undefined : (attrs.defaultValue as string | undefined),
+		defaultValue: isMulti ? [] : (fallback as string | undefined),
 		...attrs.attributes
 	};
+	if (dependsOn) config.dependsOn = dependsOn;
 
 	if (ref) {
 		// `rehype-components` resolves the section and applies its stars; a bracket list
@@ -914,6 +968,7 @@ export function parseGenericAttributes(raw: string): ParsedAttributes {
 	const parts = splitByComma(content);
 
 	let defaultValueSet = false;
+	const positional: Array<string | number | boolean> = [];
 
 	for (const part of parts) {
 		const trimmed = part.trim();
@@ -954,6 +1009,7 @@ export function parseGenericAttributes(raw: string): ParsedAttributes {
 			continue;
 		}
 
+		positional.push(parseValue(trimmed));
 		// If no attribute pattern matched and no default value set, treat as default value
 		if (!defaultValueSet) {
 			// Check if this looks like a range pattern first
@@ -964,6 +1020,7 @@ export function parseGenericAttributes(raw: string): ParsedAttributes {
 		}
 	}
 
+	if (positional.length) result.positional = positional;
 	return result;
 }
 

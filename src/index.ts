@@ -1,6 +1,6 @@
 export { parseToken, extractComponentConfig, VALID_COMPONENTS, COMPONENT_ALIASES, COMPONENT_METADATA, resolveComponentName, isValidComponent, MEDIA_CATEGORIES } from './parser/rpg-components-registry.ts';
 export type { ComponentName } from './parser/rpg-components-registry.ts';
-export type { ComponentConfig, AnyComponentConfig, NumberConfig, TextConfig, TextAreaConfig, SelectConfig, MultiSelectConfig, ChecklistConfig, ChecksConfig, ComputedConfig, ModifierConfig, ResourceConfig, ActionConfig, ActorConfig, ValueConfig, DiceConfig, RollConfig, MediaConfig, MediaCategory, RadioConfig, ChoiceOption } from './parser/rpg-components-registry.ts';
+export type { ComponentConfig, AnyComponentConfig, NumberConfig, TextConfig, TextAreaConfig, SelectConfig, MultiSelectConfig, ChecklistConfig, ChecksConfig, ComputedConfig, ModifierConfig, ResourceConfig, ActionConfig, ActorConfig, ValueConfig, DiceConfig, RollConfig, MediaConfig, MediaCategory, RadioConfig, ChoiceOption, ChoiceGroup } from './parser/rpg-components-registry.ts';
 
 export { default as rehypeSections } from './parser/rehype-sections.ts';
 export { default as rehypeComponents } from './parser/rehype-components.ts';
