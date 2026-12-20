@@ -26,6 +26,7 @@ const CHOICE_TYPES: ReadonlySet<string> = new Set(['Select', 'Radio', 'MultiSele
 /** A `<p>` that may be a component line: plain text only, not in a list item. */
 function candidateText(node: Element, parent: Parents | undefined): string | null {
 	if (node.tagName !== 'p') return null;
+	if (node.properties?.['data-macro-line'] !== undefined) return null;
 	if (parent?.type === 'element' && parent.tagName === 'li') return null;
 	if (!node.children.every((c) => c.type === 'text')) return null;
 	return textOf(node);

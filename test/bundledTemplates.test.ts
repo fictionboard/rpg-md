@@ -12,7 +12,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildHast } from '../src/index.ts';
-import { classNames, componentIds, components, elementsByTag, silenceParserLogs } from './helpers.ts';
+import { classNames, componentIds, components, elements, elementsByTag, silenceParserLogs } from './helpers.ts';
 
 silenceParserLogs();
 
@@ -54,5 +54,29 @@ describe.each(templates)('%s', (name) => {
 	test('component types', async () => {
 		const tree = await buildHast(source, 'markdown');
 		expect(components(tree).map((el) => String(el.properties?.['data-component-type']))).toMatchSnapshot();
+	});
+
+	/**
+	 * What a section and a macro carry for the app to act on - roles, conditions, options, and
+	 * each macro link and macro line with its raw args. None of it is a class or an id, so the
+	 * two snapshots above are blind to it.
+	 */
+	test('section data and macros', async () => {
+		const tree = await buildHast(source, 'markdown');
+		const sections = elementsByTag(tree, 'section')
+			.map((section) => {
+				const { id, className: _c, level: _l, 'data-slug': _s, 'data-content-type': _t, ...data } = section.properties;
+				return { id: String(id), ...data };
+			})
+			.filter((s) => Object.keys(s).length > 1);
+		const macros = elements(tree)
+			.filter((el) => el.properties?.['data-macro'] !== undefined)
+			.map((el) => ({
+				tag: el.tagName,
+				line: el.properties['data-macro-line'] !== undefined,
+				macro: el.properties['data-macro'],
+				args: el.properties['data-args']
+			}));
+		expect({ sections, macros }).toMatchSnapshot();
 	});
 });

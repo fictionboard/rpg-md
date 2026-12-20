@@ -14,7 +14,7 @@
 import { visit } from 'unist-util-visit';
 import type { Element, ElementContent, Parents, Root } from 'hast';
 import { headerMappingSystem } from './header-mapping-system.ts';
-import { headingAttrs, headingRoles, textOf, toSlug, uniqueSlugs } from './slug.ts';
+import { headingMeta, textOf, toSlug, uniqueSlugs } from './slug.ts';
 
 const MAX_HEADING_DEPTH = 6;
 
@@ -67,11 +67,13 @@ function wrapHeadingInSection(
 		'data-slug': slug
 	};
 	if (contentType) properties['data-content-type'] = contentType;
+	const meta = headingMeta(headerText);
 	// Read by `filterRoles`; a nested section is removed with its parent, so the gate covers it.
-	const roles = headingRoles(headerText);
-	if (roles.length > 0) properties['data-roles'] = roles.join(' ');
+	if (meta.roles.length > 0) properties['data-roles'] = meta.roles.join(' ');
+	// Carried only: `[{"ref":"class","value":"android"}]`, every one has to hold. Hiding is the app's.
+	if (meta.conditions.length > 0) properties['data-if'] = JSON.stringify(meta.conditions);
 	// hast's camelCase property form (`in` → `dataIn`, `x-y` → `dataXY`) renders as `data-in`.
-	for (const [key, value] of Object.entries(headingAttrs(headerText))) {
+	for (const [key, value] of Object.entries(meta.attrs)) {
 		properties['data' + key.split('-').map((p) => p[0]!.toUpperCase() + p.slice(1)).join('')] = value;
 	}
 
@@ -177,11 +179,28 @@ function updateElementTextContent(element: Element, newText: string) {
 	cut(element);
 }
 
-/** Every `(.a .b)` group, split on whitespace - the heading's classes. `@role` tokens are not classes. */
+/** Not a class: a role, a condition or an option sharing a `(.…)` bracket. */
+const notClass = (c: string): boolean => c.startsWith('@') || c.includes('=');
+/** Whitespace-split, a `"…"` run kept whole (`@class="Pop Star"` is one token). */
+const tokens = (s: string): string[] => s.match(/(?:[^\s"]+|"[^"]*"?)+/g) ?? [];
+
+/**
+ * Every `(.a .b)` group, split on whitespace - the heading's classes - then the `.class` tokens
+ * of metadata brackets that open with something else (`(pick=2 .wide)`, `(#id .wide)`).
+ * `@role`, `@field=value` and `key=value` tokens are not classes.
+ */
 function extractCustomClasses(text: string): string[] {
-	return [...text.matchAll(/\(\.([^)]+)\)/g)]
-		.flatMap((m) => m[1]?.trim().split(/\s+/) ?? [])
-		.filter((c) => !c.startsWith('@'));
+	const dotted = [...text.matchAll(/\(\.([^)]+)\)/g)]
+		.flatMap((m) => tokens(m[1] ?? ''))
+		.filter((c) => !notClass(c));
+	return [...dotted, ...otherBracketClasses(text)];
+}
+
+/** `.class` tokens of the metadata brackets that do not open with `.` - those are read above. */
+function otherBracketClasses(text: string): string[] {
+	return [...text.matchAll(/\(([^)]*)\)/g)]
+		.filter(([, inner]) => !inner!.trimStart().startsWith('.'))
+		.flatMap(([whole]) => headingMeta(whole).classes);
 }
 
 /**
@@ -191,9 +210,10 @@ function extractCustomClasses(text: string): string[] {
  */
 function getClass(text: string): string[] {
 	const custom = text.indexOf('(.') > 0 ? /\(\.([^)]+)\)/.exec(text)?.[1] : undefined;
-	return (custom ? custom.trim().toLowerCase() : toSlug(text))
-		.split(' ')
-		.filter((c) => c !== '' && !c.startsWith('@'));
+	if (custom) return tokens(custom.toLowerCase()).filter((c) => !notClass(c));
+	// A class in a bracket that opens otherwise (`(pick=2 .wide)`, `(#id .wide)`) replaces the slug too.
+	const other = otherBracketClasses(text).map((c) => c.toLowerCase());
+	return other.length > 0 ? other : toSlug(text).split(' ').filter((c) => c !== '');
 }
 
 function stripHeaderMetadata(text: string): string {

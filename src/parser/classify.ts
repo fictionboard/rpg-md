@@ -13,7 +13,7 @@
 import type { Nodes, Parents } from 'mdast';
 import { parseFrontmatter } from './frontmatter.ts';
 import { parseMarkdown } from './micromark-setup.ts';
-import { parseToken } from './rpg-components-registry.ts';
+import { macroLine, parseToken } from './rpg-components-registry.ts';
 import { COMMENT_DEFINITION } from './notes.ts';
 
 export const LINE_KINDS = ['heading', 'candidate', 'continuation', 'note', 'code', 'other'] as const;
@@ -40,17 +40,18 @@ export type ClassifiedLine =
 const QUOTE_MARKER = /^[ \t]*>[ \t]?/;
 const ATX_OPEN = /^[ \t]*#{1,6}(?:[ \t]+|$)/;
 
-/** Strips up to `depth` `>` markers, then indentation. A lazy line has fewer markers. */
-function splitPrefix(line: string, depth: number): { prefix: string; text: string } {
+/** Strips up to `depth` `>` markers, then indentation. A lazy line has fewer `markers`. */
+function splitPrefix(line: string, depth: number): { prefix: string; text: string; markers: number } {
 	let rest = line;
-	for (let i = 0; i < depth; i++) {
+	let markers = 0;
+	for (; markers < depth; markers++) {
 		const marker = QUOTE_MARKER.exec(rest);
 		if (!marker) break;
 		rest = rest.slice(marker[0].length);
 	}
 	const indent = /^[ \t]*/.exec(rest)![0].length;
 	const cut = line.length - rest.length + indent;
-	return { prefix: line.slice(0, cut), text: line.slice(cut) };
+	return { prefix: line.slice(0, cut), text: line.slice(cut), markers };
 }
 
 /** Offsets of every single-line code span under `node` - a span over the label or colon makes a line prose. */
@@ -108,12 +109,14 @@ export function classifyLines(body: string): ClassifiedLine[] {
 		if (split.every(({ text }) => text.startsWith('|'))) return;
 
 		const spans = codeSpans(node);
-		split.forEach(({ prefix, text }, i) => {
+		split.forEach(({ prefix, text, markers }, i) => {
 			const index = first + i;
 			if (COMMENT_DEFINITION.test(text)) {
 				result[index] = { kind: 'note' };
 				return;
 			}
+			// A macro line (`> /roll @x`) is never a field; a lazy line has left the quote.
+			if (quotes > 0 && (i === 0 || markers >= quotes) && macroLine(text)) return;
 			const colon = text.indexOf(':');
 			if (colon >= 0) {
 				const from = starts[index]! + prefix.length;

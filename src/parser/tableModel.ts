@@ -13,8 +13,8 @@
  *
  * The author's `key` / `dice` overrides from frontmatter `tables:` enter as the second argument,
  * because they change inference. The rest of the config (`draw`, `pick`, `columns`, `each`) is
- * fictionboard's and not applied here, and nothing rolls. Cells come back as markdown (`[text](href)` kept) so a subtable
- * link or inline dice survives into the roller and the roll log, where they resolve.
+ * fictionboard's and not applied here, and nothing rolls. Cells come back as markdown (`[text](href)` kept, a line
+ * break as `<br>`) so a subtable link or inline dice survives into the roller and the roll log, where they resolve.
  */
 import type { Element, ElementContent } from 'hast';
 import { diceFaces, parseDice } from '../dice.ts';
@@ -58,6 +58,8 @@ function parseKey(cell: string): { min: number; max: number; digits: string[] } 
 function markdownOf(node: ElementContent): string {
 	if (node.type === 'text') return node.value;
 	if (node.type !== 'element') return '';
+	// A break inside a cell is the only way a cell holds several lines; `<br>` keeps it one table row when the cells are written back out.
+	if (node.tagName === 'br') return '<br>';
 	const inner = node.children.map(markdownOf).join('');
 	return node.tagName === 'a' ? `[${inner}](${String(node.properties.href)})` : inner;
 }

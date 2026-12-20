@@ -11,7 +11,8 @@ export { evaluateFormula } from './utils/formulaEvaluator.ts';
 export { buildHast, BODY_FORMATS } from './hast.ts';
 export { isCue, isHiddenElement, isSceneHeading, normalizeSceneHeadings, parseFountainDocument } from './parser/fountain-parser.ts';
 export type { FountainElement } from './parser/fountain-parser.ts';
-export { toSlug, textOf, headingAttrs, headingRoles } from './parser/slug.ts';
+export { toSlug, textOf, headingAttrs, headingRoles, headingConditions, headingMeta } from './parser/slug.ts';
+export type { HeadingCondition, HeadingMeta } from './parser/slug.ts';
 export { filterRoles } from './parser/roles.ts';
 export type { BuildHastOptions, BodyFormat } from './hast.ts';
 

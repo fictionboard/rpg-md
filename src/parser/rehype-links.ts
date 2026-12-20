@@ -1,5 +1,5 @@
 /**
- * The macro pass: `[Barbarian](/set class=barbarian, str=+1)`, `/add`, `/remove` → an `<a>`
+ * The macro pass: `[Barbarian](/set class=barbarian, str=+1)`, `/add`, `/remove`, `/reset` → an `<a>`
  * with no `href`, classes `rpg-link rpg-macro`, `data-macro` and `data-args`, claimed from the
  * text nodes of a built tree. Also home to `isSafeUrl` and `MD_LINK`.
  *
@@ -9,10 +9,11 @@
  * `href`. No `href` on purpose: a macro is not a navigation, so the shell's click interception
  * and the middle click never see one. What the args mean is up to the consuming app.
  *
- * Never inside an `<a>`, a code span or block, or a component (its text is its declaration). The
- * args run to the first `)`. A run is matched inside one text node, so emphasis inside the
- * bracket (`[**x**](/set a=1)`) keeps the macro literal. Other macros (`/roll`, `/random`, …)
- * are unbuilt and stay text.
+ * Never inside an `<a>`, a code span or block, a component (its text is its declaration) or a
+ * macro line (`markdown-to-hast.ts`). The args run to the first `)` outside double quotes, so
+ * `[x](/set @item="Stimpak (x5)")` keeps its `)`; link text cannot hold `[` or `]`. A run is
+ * matched inside one text node, so emphasis inside the bracket (`[**x**](/set a=1)`) keeps the
+ * macro literal. Other macros as links (`/roll`, `/random`, …) stay text.
  */
 
 import { SKIP, visit } from 'unist-util-visit';
@@ -24,12 +25,16 @@ import type { Element, ElementContent, Root, Text } from 'hast';
  */
 export const MD_LINK = /(?<!!)\[([^\]]*)\]\(([^)\s]+)\)/g;
 
-/** Group 1 the text, 2 the macro, 3 its args. */
-const MACRO_LINK = /(?<!!)\[([^\]]*)\]\(\/(set|add|remove)\s+([^)]*)\)/g;
+/**
+ * Group 1 the text, 2 the macro, 3 its args: to the first `)` outside a `"…"`. A lone `"` that
+ * never closes is an ordinary character, so `[x](/set a="b)` still ends at its `)`.
+ */
+const MACRO_LINK = /(?<!!)\[([^\]]*)\]\(\/(set|add|remove|reset)\s+((?:[^)"]|"[^"]*"|")*)\)/g;
 
 /** Subtrees whose text is never prose to claim from. */
 function skipSubtree(node: Element): boolean {
 	if (node.tagName === 'a' || node.tagName === 'code' || node.tagName === 'pre') return true;
+	if (node.properties?.['data-macro-line'] !== undefined) return true;
 	const classNames = node.properties?.className;
 	// One array entry holding both classes, as `rpgComponentToHast` writes it.
 	return (

@@ -109,6 +109,13 @@ exports[`beach-party component types 1`] = `
 ]
 `;
 
+exports[`beach-party section data and macros 1`] = `
+{
+  "macros": [],
+  "sections": [],
+}
+`;
+
 exports[`beach-party-npc section class lists 1`] = `
 [
   {
@@ -166,6 +173,13 @@ exports[`beach-party-npc component types 1`] = `
   "Text",
   "Textarea",
 ]
+`;
+
+exports[`beach-party-npc section data and macros 1`] = `
+{
+  "macros": [],
+  "sections": [],
+}
 `;
 
 exports[`sampler section class lists 1`] = `
@@ -325,6 +339,48 @@ exports[`sampler section class lists 1`] = `
     ],
     "id": "notes__campaign",
   },
+  {
+    "classes": [
+      "node-level-2",
+      "takes_you_back",
+    ],
+    "id": "takes_you_back",
+  },
+  {
+    "classes": [
+      "node-level-2",
+      "ferry_edge",
+    ],
+    "id": "ferry_edge",
+  },
+  {
+    "classes": [
+      "node-level-2",
+      "wide",
+    ],
+    "id": "lamp_edge",
+  },
+  {
+    "classes": [
+      "node-level-3",
+      "lamp_gear",
+    ],
+    "id": "lamp_edge__lamp_gear",
+  },
+  {
+    "classes": [
+      "node-level-3",
+      "armory",
+    ],
+    "id": "lamp_edge__armory",
+  },
+  {
+    "classes": [
+      "node-level-3",
+      "initiative",
+    ],
+    "id": "lamp_edge__initiative",
+  },
 ]
 `;
 
@@ -410,6 +466,7 @@ exports[`sampler component ids 1`] = `
   "dice__push",
   "dice__ask",
   "dice__once",
+  "dice__purse",
   "session__notes",
   "campaign__notes",
   "campaign__seal",
@@ -499,11 +556,75 @@ exports[`sampler component types 1`] = `
   "Roll",
   "Action",
   "Action",
+  "Dice",
   "Textarea",
   "Textarea",
   "Media",
   "Media",
 ]
+`;
+
+exports[`sampler section data and macros 1`] = `
+{
+  "macros": [
+    {
+      "args": "calling=lamplighter, grit=+1",
+      "line": false,
+      "macro": "set",
+      "tag": "a",
+    },
+    {
+      "args": "@satchel.item="Tonic (x5)"",
+      "line": false,
+      "macro": "set",
+      "tag": "a",
+    },
+    {
+      "args": "@traits.grit",
+      "line": false,
+      "macro": "reset",
+      "tag": "a",
+    },
+    {
+      "args": "@oracle, pick=1, set @satchel.item",
+      "line": true,
+      "macro": "roll",
+      "tag": "p",
+    },
+    {
+      "args": "@traits.luck",
+      "line": true,
+      "macro": "reset",
+      "tag": "p",
+    },
+    {
+      "args": "@armory, draw=2, set @traits.grit=+$bonus, @satchel.item+=$extras, @satchel.item+=$3",
+      "line": true,
+      "macro": "roll",
+      "tag": "p",
+    },
+  ],
+  "sections": [
+    {
+      "dataPick": "3",
+      "id": "takes_you_back",
+    },
+    {
+      "data-if": "[{"ref":"calling","value":"ferryman"}]",
+      "dataPick": "1",
+      "id": "ferry_edge",
+    },
+    {
+      "data-if": "[{"ref":"calling","value":"Lamp Lighter"},{"ref":"age","value":"30"}]",
+      "id": "lamp_edge",
+    },
+    {
+      "data-roles": "narrator",
+      "dataDraw": "2",
+      "id": "lamp_edge__lamp_gear",
+    },
+  ],
+}
 `;
 
 exports[`simple-rpg section class lists 1`] = `
@@ -599,4 +720,11 @@ exports[`simple-rpg component types 1`] = `
   "MultiSelect",
   "Textarea",
 ]
+`;
+
+exports[`simple-rpg section data and macros 1`] = `
+{
+  "macros": [],
+  "sections": [],
+}
 `;

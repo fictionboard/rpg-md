@@ -181,6 +181,7 @@ Oracle: Dice(d66)
 Push: Roll({@traits__grit}d6)
 Ask: Action("roll oracle")
 Once: Button("spend luck", once)
+Purse: Dice(2d10*10)
 
 ## Oracle
 
@@ -205,3 +206,34 @@ Notes: TextArea(rows 6)
 Notes: Note(rows 4)
 Seal: Image("seal.png", width 64, height 64)
 Badge: Avatar(circular)
+
+## Takes You Back (pick=3)
+
+- [Old song](/set calling=lamplighter, grit=+1)
+- [Last tonic](/set @satchel.item="Tonic (x5)")
+- [Start over](/reset @traits.grit)
+
+## Ferry Edge (@calling=ferryman pick=1)
+
+Only a ferryman reads this.
+
+## Lamp Edge (.wide @calling="Lamp Lighter" @age=30)
+
+### Lamp Gear (#lamp_gear draw=2 @narrator)
+
+> /roll @oracle, pick=1, set @satchel.item
+> Ask the table before you roll.
+> /reset @traits.luck
+
+Formula in a heading stays text, as the next heading shows.
+
+### Armory
+
+> /roll @armory, draw=2, set @traits.grit=+$bonus, @satchel.item+=$extras, @satchel.item+=$3
+
+| d4 | Gear | Bonus | Extras |
+|----|------|-------|--------|
+| 1-2 | Rope | 1 | Hook; Chalk<br>Lamp oil |
+| 3-4 | Lantern | 2 | Flint |
+
+### Initiative (@grit - 10)

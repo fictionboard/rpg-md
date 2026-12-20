@@ -297,12 +297,26 @@ export type AnyComponentConfig =
 	| MediaConfig;
 
 /**
- * Valid macro names for link actions
- * Macros are used in markdown links like: [Text](/roll 2d6+3)
+ * Every macro name. A quote line starting with one (`> /roll @trinket`) is a macro line
+ * (`markdown-to-hast.ts`); `/set`, `/add`, `/remove` and `/reset` are also macro links
+ * (`[Text](/set a=1)`, `rehype-links.ts`).
  */
-export const VALID_MACROS = ['roll', 'random', 'set', 'add', 'remove', 'goto', 'theme'] as const;
+export const VALID_MACROS = ['roll', 'random', 'set', 'add', 'remove', 'reset', 'goto', 'theme'] as const;
 
 export type MacroName = (typeof VALID_MACROS)[number];
+
+const MACRO_LINE = new RegExp(`^/(${VALID_MACROS.join('|')})\\s+(\\S.*)$`);
+
+/**
+ * A quote line's text (markers off) as a macro line - `/roll @trinket, pick=1` → `{ macro:
+ * 'roll', args: '@trinket, pick=1' }` - or `null`. The args are the whole rest of the line,
+ * `)` included: no link closes them. A macro needs args. Shared by the renderer and the
+ * classifier, so a macro line is never a component to either.
+ */
+export function macroLine(text: string): { macro: MacroName; args: string } | null {
+	const m = MACRO_LINE.exec(text.trim());
+	return m ? { macro: m[1] as MacroName, args: m[2]!.trim() } : null;
+}
 
 /**
  * Core component types supported by the RPG-MD parser
@@ -804,10 +818,11 @@ export function optionValue(option: ChoiceOption): string {
 const SOURCE_REF = /^#([\w-]+)$/;
 
 /**
- * `Specialty: Select(@identity__profession)` - the full `data-component-id` of the field
- * whose value filters the option groups, spelled as a formula's `@field_id`.
+ * `Specialty: Select(@identity__profession)` - the field whose value filters the option groups,
+ * spelled as a formula's `@field_id`: a full `data-component-id`, a label slug, or
+ * `@headingId.field`. Carried as written; the app resolves it against the sheet.
  */
-const DEPENDS_REF = /^@([\w-]+)$/;
+const DEPENDS_REF = /^@([\w-]+(?:\.[\w-]+)?)$/;
 
 /** The starred option's stored value, for `Select` and `Radio`. First star wins. */
 function singleDefault(options: ChoiceOption[]): string | undefined {

@@ -51,6 +51,11 @@ describe('tableModel inference', () => {
 		expect(m.warnings).toEqual(['No entry for 9–11', 'Overlap on 8']);
 	});
 
+	test('a line break in a cell is kept as <br>, so a cell can hold several lines', async () => {
+		const m = await model('| d2 | Gear |\n|---|---|\n| 1 | Rope<br>Lamp oil |\n| 2 | [Hook](#hooks) <br/> Chalk |');
+		expect(m.rows.map((r) => r.cells[1])).toEqual(['Rope<br>Lamp oil', '[Hook](#hooks) <br> Chalk']);
+	});
+
 	test('no dice header, all keys: d66 from digits 1–6, gaps step over non-faces', async () => {
 		const rows = ['11-16', '21-36', '41-66'].map((k) => `| ${k} | x |`).join('\n');
 		expect(await model(`| Roll | Result |\n|---|---|\n${rows}`)).toMatchObject({ dice: 'd66', keyColumn: 1, warnings: [] });

@@ -13,6 +13,8 @@
  *   sees the text it always saw. The rule that a code span over the label or colon makes the
  *   line prose comes from the classifier.
  * - A paragraph of nothing but `|` lines is a headless `<table><tbody>`.
+ * - A quote line starting with a macro (`> /roll @trinket, pick=1`), not in a list item, is a macro line: a `<p>`
+ *   with `data-macro-line`, `data-macro` and `data-args`, holding the raw line as one text node.
  * - Editor notes are removed, definition lines and inline markers.
  *
  * Every split paragraph keeps a `position` over its line, so `rehype-components` can read an
@@ -26,7 +28,7 @@ import { classifyLines, type ClassifiedLine } from './classify.ts';
 import { parseInline, parseMarkdown } from './micromark-setup.ts';
 import { phrasingToHast } from './inline-markdown.ts';
 import { COMMENT_DEFINITION, NOTE_LABEL, stripNoteMarkers } from './notes.ts';
-import { parseToken } from './rpg-components-registry.ts';
+import { macroLine, parseToken } from './rpg-components-registry.ts';
 import { mdastToHast } from './to-hast.ts';
 
 const QUOTE_MARKER = /^[ \t]*>[ \t]?/;
@@ -269,12 +271,21 @@ function paragraph(node: Paragraph, ctx: Context, quotes: number, inItem: boolea
 		const text = stripNoteMarkers(raw).trim();
 		const position = at(l);
 		const place = (p: Paragraph) => out.push({ node: p, markers: l.markers });
+		const macro = quotes > 0 && !inItem && l.markers >= quotes ? macroLine(text) : null;
 
 		if (text === '\\') {
 			place({ type: 'paragraph', children: [], position, data: { hChildren: [{ type: 'element', tagName: 'br', properties: {}, children: [] }] } });
 		} else if (text === '.') {
 			// A spacer: a line of height the renderer hides - the dot stays, so the line keeps its height.
 			place({ type: 'paragraph', children: [{ type: 'text', value: '.' }], position, data: { hProperties: { className: ['spacer'] } } });
+		} else if (macro) {
+			// Before the component test: a macro line is never prose, a component or a link.
+			place({
+				type: 'paragraph',
+				children: [{ type: 'text', value: text }],
+				position,
+				data: { hProperties: { 'data-macro-line': '', 'data-macro': macro.macro, 'data-args': macro.args } }
+			});
 		} else if (!inItem && kind?.kind === 'candidate' && parseToken(text)) {
 			place({ type: 'paragraph', children: [{ type: 'text', value: text }], position });
 		} else {

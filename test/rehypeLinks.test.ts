@@ -4,7 +4,7 @@
  * ones after, what is deliberately *not* claimed.
  */
 import { describe, expect, test } from 'bun:test';
-import { buildHast, isSafeUrl, rehypeLinks } from '../src/index.ts';
+import { buildHast, classifyLines, isSafeUrl, rehypeLinks } from '../src/index.ts';
 import type { Element, Root } from 'hast';
 
 const find = (node: Root | Element, pred: (el: Element) => boolean): Element[] => {
@@ -102,6 +102,24 @@ describe('rehypeLinks', () => {
 		expect(anchors(tree).map((a) => a.properties)).toEqual([{ href: '/set', className: ['rpg-link'] }]);
 	});
 
+	test('/reset is a macro link like /set', async () => {
+		const tree = await buildHast('[Start over](/reset @strength) [Exact](/reset @sensitivity=-1)', 'markdown');
+		expect(anchors(tree).map((a) => [a.properties['data-macro'], a.properties['data-args'], text(a)])).toEqual([
+			['reset', '@strength', 'Start over'],
+			['reset', '@sensitivity=-1', 'Exact']
+		]);
+	});
+
+	test('a quoted value may hold ")" - the args end at the first ) outside quotes', async () => {
+		const tree = await buildHast('take [x](/set @item="Stimpak (x5)", @ap=+1) now', 'markdown');
+		const [a] = anchors(tree);
+		expect(a?.properties['data-args']).toBe('@item="Stimpak (x5)", @ap=+1');
+		expect(text(find(tree, (el) => el.tagName === 'p')[0]!)).toBe('take  now');
+		// An unclosed quote is an ordinary character: the first ) still ends it.
+		const [b] = anchors(await buildHast('[x](/set a="b) c', 'markdown'));
+		expect(b?.properties['data-args']).toBe('a="b');
+	});
+
 	test('a link inside a list item is found', async () => {
 		const tree = await buildHast('- [Loot](/games/a4f/item/loot)', 'markdown');
 		expect(anchors(tree)).toHaveLength(1);
@@ -124,6 +142,40 @@ describe('rehypeLinks', () => {
 		const found = anchors(tree);
 		expect(found).toHaveLength(1);
 		expect(text(found[0]!)).toBe('[not a link](/y)');
+	});
+});
+
+describe('macro lines', () => {
+	const lines = (tree: Root) => find(tree, (el) => el.properties?.['data-macro-line'] !== undefined);
+
+	test('a quote line starting with a macro is a <p> carrying the macro and all of the line as args', async () => {
+		const tree = await buildHast('### Trinket\n\n> /roll @trinket, pick=1, set @equipment.trinket (x5)\n> Roll it.\n> /reset @trinket\n', 'markdown');
+		const [quote] = find(tree, (el) => el.tagName === 'blockquote');
+		expect(quote!.children.filter((c) => c.type === 'element').map((c) => (c as Element).properties)).toEqual([
+			{ 'data-macro-line': '', 'data-macro': 'roll', 'data-args': '@trinket, pick=1, set @equipment.trinket (x5)' },
+			{},
+			{ 'data-macro-line': '', 'data-macro': 'reset', 'data-args': '@trinket' }
+		]);
+		expect(lines(tree).map(text)).toEqual(['/roll @trinket, pick=1, set @equipment.trinket (x5)', '/reset @trinket']);
+	});
+
+	test('every macro name counts; an unknown one, one without args, or a line outside a quote does not', async () => {
+		const tree = await buildHast('> /goto scene_2\n> /theme dusk\n> /fly away\n> /roll\n\n/roll @trinket\n\n> - /roll @in_item', 'markdown');
+		expect(lines(tree).map((p) => p.properties['data-macro'])).toEqual(['goto', 'theme']);
+	});
+
+	test('a macro line is never claimed by the link pass or read as a component', async () => {
+		const tree = await buildHast('> /set a=[x](/set b=1)\n> /set Strength: Number(10)', 'markdown');
+		expect(anchors(tree)).toHaveLength(0);
+		expect(find(tree, (el) => el.properties?.['data-component-type'] !== undefined)).toHaveLength(0);
+		expect(lines(tree).map((p) => p.properties['data-args'])).toEqual(['a=[x](/set b=1)', 'Strength: Number(10)']);
+		// The classifier agrees, so fill never sees a slot there.
+		expect(classifyLines('> /set Strength: Number(10)\n> Str: Number(3)').map((l) => l.kind)).toEqual(['other', 'candidate']);
+	});
+
+	test('a lazy line after a quote is outside it, so no macro line', async () => {
+		const tree = await buildHast('> Quoted\n/roll @trinket', 'markdown');
+		expect(lines(tree)).toHaveLength(0);
 	});
 });
 

@@ -3,7 +3,7 @@
  * component detection. This is the shape every renderer in fictionboard reads.
  */
 import { describe, expect, test } from 'bun:test';
-import { buildHast, filterRoles, headingAttrs, headingRoles, textOf, toSlug } from '../src/index.ts';
+import { buildHast, filterRoles, headingAttrs, headingConditions, headingMeta, headingRoles, textOf, toSlug } from '../src/index.ts';
 import {
 	classNames,
 	componentIds,
@@ -369,3 +369,63 @@ describe('hostile input', () => {
 		expect(components(tree)[0]!.properties?.['data-defaultValue']).toBe('a<b');
 	});
 });
+
+describe('heading brackets: tokens typed by prefix, any order', () => {
+	test('options without an #id', () => {
+		expect(headingAttrs('Takes You Back (pick=3)')).toEqual({ pick: '3' });
+		expect(headingAttrs('Gear (.wide pick=2)')).toEqual({ pick: '2' });
+		expect(headingAttrs('Android (@class=android pick=1)')).toEqual({ pick: '1' });
+		expect(headingAttrs('Late id (pick=2 #late)')).toEqual({ pick: '2' });
+		expect(headingAttrs('Quoted (note="a b" x=1)')).toEqual({ note: 'a b', x: '1' });
+	});
+
+	test('metadata brackets never reach the slug; an #id anywhere in one is the id', () => {
+		expect(toSlug('Takes You Back (pick=3)')).toBe('takes_you_back');
+		expect(toSlug('Android (@class=android pick=1)')).toBe('android');
+		expect(toSlug('Late id (pick=2 #late)')).toBe('late');
+		expect(toSlug('Shot (#open motion=fly with=letterbox, gap:fade)')).toBe('open');
+	});
+
+	test('a bracket with any other token is text', () => {
+		expect(headingMeta('Initiative (@dex - 10)')).toEqual({ classes: [], roles: [], conditions: [], attrs: {} });
+		expect(headingMeta('Rules (manual, per item)').attrs).toEqual({});
+		expect(headingConditions('Empty (@class=)')).toEqual([]);
+	});
+
+	test('conditions: @field=value, dotted refs, quoted values; never roles', () => {
+		expect(headingConditions('Android (@class=android pick=1)')).toEqual([{ ref: 'class', value: 'android' }]);
+		expect(headingConditions('Hurt (@health.current=3)')).toEqual([{ ref: 'health.current', value: '3' }]);
+		expect(headingConditions('Star (.wide @class="Pop Star" @narrator)')).toEqual([{ ref: 'class', value: 'Pop Star' }]);
+		expect(headingRoles('Star (.wide @class="Pop Star" @narrator)')).toEqual(['narrator']);
+		expect(headingRoles('Android (@class=android)')).toEqual([]);
+		expect(headingConditions('Plain')).toEqual([]);
+	});
+
+	test('the section carries options as data-*, conditions as one data-if; the heading keeps its text', async () => {
+		const tree = await buildHast(
+			'## Takes You Back (pick=3)\n\n## Edge (@class=android @health.current=3 pick=1)\n\n### Late (pick=2 .wide @player)\n',
+			'markdown'
+		);
+		const [back, edge, late] = elementsByTag(tree, 'section');
+		expect(back!.properties).toMatchObject({ id: 'takes_you_back', dataPick: '3' });
+		expect(back!.properties['data-if']).toBeUndefined();
+		expect(edge!.properties).toMatchObject({ id: 'edge', dataPick: '1' });
+		expect(JSON.parse(String(edge!.properties['data-if']))).toEqual([
+			{ ref: 'class', value: 'android' },
+			{ ref: 'health.current', value: '3' }
+		]);
+		expect(edge!.properties['data-roles']).toBeUndefined();
+		expect(late!.properties).toMatchObject({ id: 'edge__late', dataPick: '2', 'data-roles': 'player' });
+		expect(classNames(late!)).toEqual(['node-level-3', 'wide']);
+		expect(elementsByTag(tree, 'h3')[0]!.properties.className).toEqual(['wide']);
+		expect(elementsByTag(tree, 'h2').map((h) => textOf(h))).toEqual(['Takes You Back', 'Edge']);
+	});
+
+	test('a class beside an option is a class; the option is not', async () => {
+		const [wide] = elementsByTag(await buildHast('## Gear (.wide pick=2)\n'), 'section');
+		expect(classNames(wide!)).toEqual(['node-level-2', 'wide']);
+		const [quoted] = elementsByTag(await buildHast('## Gear (.wide @class="Pop Star")\n'), 'section');
+		expect(classNames(quoted!)).toEqual(['node-level-2', 'wide']);
+	});
+});
+

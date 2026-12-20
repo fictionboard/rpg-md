@@ -56,14 +56,15 @@ Converts RPG-flavored markdown → HAST (Hypertext Abstract Syntax Tree). No Sve
   from the top key (`d66` when every key is digits 1–6); else uniform `1dN`, `keyColumn: 0`. A list is
   always uniform. Gaps, overlaps and unparseable keys are `warnings`, never thrown; a bad-key row gets
   `min = max = 0`. `cells` is every cell, key included (column indexes are 1-based over all columns),
-  as markdown with links kept as `[text](href)`. `override` is the table config's `key` / `dice`, because
+  as markdown with links kept as `[text](href)` and a line break as `<br>`. `override` is the table config's `key` / `dice`, because
   they change inference: `key: 0` forces uniform, `key: n` keys on column n (its header dice, else its
   top key; a bad key warns, no fallback), `dice` replaces the inferred dice and gaps are checked
   against it (a forced or unparseable one is ignored). The rest of the config (`draw`, `pick`,
   `columns`, `each`) is fictionboard's.
 - `parseDice` / `rollDice(dice, rng?)` / `formatDice` / `diceFaces` (`dice.ts`) - the one dice
-  parser and roller. `NdM±K`, `d66` (two d6, tens and ones), `d100`, and **forced notation**
-  `2d6+1@3,5`: the faces each die showed, which is how a roll is recorded and replayed.
+  parser and roller. `NdM±K`, `d66` (two d6, tens and ones), `d100`, a **product** `NdM*F±K`
+  (`2d10*10`, `×` too; sum × F + K, `multiplier` on `Dice`), and **forced notation**
+  `2d6+1@3,5` / `2d10*10@4,7`: the faces each die showed, which is how a roll is recorded and replayed.
   `rollDice` returns `{ notation, rolls, total }` with `notation` always forced, so
   `rollDice(r.notation)` reproduces `r`. The RNG is injected (`() => [0, 1)`, as `Math.random`),
   defaulting to `cryptoRng` (`crypto.getRandomValues`). Not an expression language: `kh`, `>N`,
@@ -100,7 +101,8 @@ as such, see above).
 
 **Off:** setext headings (`text⏎---` is a `<p>` then an `<hr>`), indented code (indentation is
 list nesting only), GFM footnotes (`[^src]` stays literal), autolink literals and single
-`~` strikethrough (`~5 gp` stays text). Raw HTML is dropped silently and entities decode
+`~` strikethrough (`~5 gp` stays text). Raw HTML is dropped silently - except a bare `<br>` (`<br/>`,
+`<br />`), kept as a `<br>` element everywhere, the one way a table cell holds several lines - and entities decode
 (`&amp;` → `&`); a link or image failing `isSafeUrl` loses its url, a link keeps its text.
 `fictionboard`'s `safeHast` stays the second fence.
 
@@ -130,13 +132,21 @@ Every `<table>`, `<ul>` and `<ol>` gets a `data-table-id` (`rehype-table-ids.ts`
 section's `data-slug`, `_2`, `_3` on collision, `table` before any heading. Tables and lists share one
 counter (frontmatter `tables:` is one map), so a numbered list in user content shifts later table ids.
 An `<ol>` is read like a `<ul>` (uniform `1dN`, `start` ignored). The override is the heading's
-`(#id)`, which already sets the slug - there is no per-table `#id` syntax. The bracket's id is its
-first token; any `key=value` pairs after it (`(#open motion=title-card hold=4)`) land on the
-heading's `<section>` as `data-<key>` (`headingAttrs` in `slug.ts`) - the Text overlay's per-slide
-shot in fictionboard. `@role` tokens in any heading bracket - `(@narrator)`, `(#rolls
-@narrator @player)`, `(.wide @player)` - are read by `headingRoles` into `data-roles` on the section
-and are never a slug, class or pair; a bracket opening with `@` counts only when every token is a
-role, so `(@dex - 10)` stays text. `filterRoles(tree, role?)` removes each gated section the role is
+`(#id)`, which already sets the slug - there is no per-table `#id` syntax.
+
+**Heading brackets** are typed by prefix, in any order, nothing positional (`headingMeta` in `slug.ts`):
+`#id` the id, `.class` a class, `@role` a role, `@ref=value` a **condition** (`ref` may be dotted,
+`@health.current=3`; the value may be quoted, `@class="Pop Star"`), `key=value` an **option**. A
+bracket is metadata only when *every* token is one of these, so `(@dex - 10)` and `(manual, per item)`
+stay text. Tokens split on whitespace, a `"…"` run stays whole; an unquoted option value runs on over
+following tokens that are none of the kinds (`with=letterbox, gap:fade`); a `)` inside quotes is not
+supported here. `toSlug` never slugs a metadata bracket (`### Takes You Back (pick=3)` →
+`takes_you_back`) and takes an `#id` from anywhere in one. What lands on the heading's `<section>`:
+options as `data-<key>` (hast `dataPick` for `pick=3` - `headingAttrs`), conditions as
+`data-if` - a JSON list `[{"ref":"class","value":"android"}]`, all of them must hold (AND, no OR) -
+(`headingConditions`), roles as `data-roles` (`headingRoles`). This package only carries a condition;
+what hides is the renderer's. Options are fictionboard's (`pick=` for a Guide group, the Text
+overlay's per-slide shot). `filterRoles(tree, role?)` removes each gated section the role is
 not named on, its subsections with it; no role keeps only ungated ones. Any role string parses —
 fictionboard's help decides which exist. It hides, it does not protect: the
 text is still in the source. It runs after `rehype-components`, so a choice's option list or
@@ -218,7 +228,7 @@ sections are excluded from descriptions, as before).
 
 **`@field_id` in the brackets** (`Select(@identity__profession)`) sets `dependsOn` - the full
 `data-component-id` of the field whose value picks the visible groups, spelled as a formula's
-`@field_id`. Like `#slug`, it is never a default and may sit anywhere among the arguments
+`@field_id` - or a dotted reference, `@identity.profession` (`DEPENDS_REF`), which fictionboard resolves. Like `#slug`, it is never a default and may sit anywhere among the arguments
 (`parseGenericAttributes` keeps every positional in `positional`); only the choice parser reads it (`Resource`
 shares it and ignores the field), so `Text(@x)` keeps `@x` as its default. Filtering is the renderer's - fictionboard filters
 `Select` only.
@@ -240,16 +250,26 @@ A fill value coerces to number where possible, `[a, b]` becomes an array, and a 
 `\n` - one value, one line. A line with **no** value after the colon claims its slot but writes no
 key, so the component falls back to its template default.
 
-**`/set` macro links** - `[Barbarian](/set class=barbarian, str=+1)` becomes
+**Macro links** - `[Barbarian](/set class=barbarian, str=+1)` becomes
 `<a class="rpg-link rpg-macro" data-macro="set" data-args="class=barbarian, str=+1">`, no `href`: a
 macro is not a navigation, so the shell's click interception and the middle click never see one. The
-args run to the first `)`, so a value cannot hold one. What the args mean - the op grammar, key
-resolution, Guides - is fictionboard's; this package only carries them.
-`/add` and `/remove` links are the same anchor with `data-macro="add"` / `"remove"` and their raw args
-(`items Dagger`).
+args run to the first `)` **outside double quotes**, so `[x](/set @item="Stimpak (x5)")` keeps its
+`)`. `/add`, `/remove` and `/reset` links are the same anchor with their own `data-macro` and raw
+args. What the args mean - the op grammar, `@` references, key resolution, Guides - is
+fictionboard's; this package only carries them. Link text still cannot hold `[` / `]`.
 
-*Planned, unbuilt*: the other macros (`/roll`, `/random`, `/goto`, `/theme`) - `VALID_MACROS` and its
-helpers are declared in the registry and read by nothing, and those links stay literal text. `Action` parses but does not act: `Action.svelte` only
+**Macro lines** - a line directly in a blockquote that starts with a macro from `VALID_MACROS`
+(`roll`, `random`, `set`, `add`, `remove`, `reset`, `goto`, `theme`), whitespace and non-empty args,
+is emitted in place inside the quote as
+`<p data-macro-line="" data-macro="roll" data-args="@trinket, set @equipment.trinket">` with the raw
+line as its text (`macroLine` in the registry). No link around it, so `)` does not end the args. Not
+in a list item, not a lazy line, not without args. Never a link, a component or a fill slot. The
+quote's other lines stay plain `<p>`s. The args are carried untouched: a `$armor` / `$2` (a column of
+the chosen row, to the renderer) is plain text to the parser, never a component, a fill slot or a
+formula. The renderer decides what a macro line does - a Guide's 🎲 Roll trigger, or a `/set` line's
+action on its section's table, in fictionboard.
+
+*Planned, unbuilt*: `/roll`, `/random`, `/goto`, `/theme` **links** stay literal text. `Action` parses but does not act: `Action.svelte` only
 `console.log`s and its `once` flag is inert. No bundled template uses it - documented as unbuilt
 rather than deleted or finished.
 

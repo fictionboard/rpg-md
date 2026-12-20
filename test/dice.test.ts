@@ -28,6 +28,29 @@ describe('parseDice', () => {
 	});
 });
 
+describe('products', () => {
+	test('NdM*F parses, × too; the factor comes before the modifier', () => {
+		expect(parseDice('2d10*10')).toEqual({ count: 2, sides: 10, modifier: 0, multiplier: 10, forced: null });
+		expect(parseDice('2d10 × 10 + 5')).toEqual({ count: 2, sides: 10, modifier: 5, multiplier: 10, forced: null });
+		expect(parseDice('2d10*10@4,7')).toMatchObject({ multiplier: 10, forced: [4, 7] });
+		expect(parseDice('2d6*1')).toEqual({ count: 2, sides: 6, modifier: 0, forced: null });
+		for (const s of ['2d10*0', '2d10*', '2d6+1*10', '2d10*x']) expect(parseDice(s)).toBeNull();
+	});
+
+	test('rollDice multiplies and keeps the factor in the forced notation, so a roll replays', () => {
+		const r = rollDice('2d10*10', faces(10, 4, 7))!;
+		expect(r).toEqual({ notation: '2d10*10@4,7', rolls: [4, 7], total: 110 });
+		expect(rollDice(r.notation, () => 0.99)).toEqual(r);
+		expect(rollDice('2d10*10+5@4,7')!.total).toBe(115);
+		expect(rollDice('d66*10@3,4')!.total).toBe(340);
+	});
+
+	test('formatDice and diceFaces know the factor', () => {
+		expect(formatDice(parseDice('2d10 * 10 - 1')!)).toBe('2d10*10-1');
+		expect(diceFaces(parseDice('1d4*10')!)).toEqual([10, 20, 30, 40]);
+	});
+});
+
 describe('rollDice', () => {
 	test('injected rng, forced notation out, replay gives the same total', () => {
 		const r = rollDice('2d6+3', faces(6, 3, 5))!;
